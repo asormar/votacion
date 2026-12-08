@@ -15,7 +15,7 @@
   --sans:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;--serif:Newsreader,Georgia,serif;--out:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;margin:0}
 html{background:var(--table);scrollbar-color:#b9bab6 var(--table)}
-body{font:400 17px/1.5 var(--sans);color:var(--ink);background:var(--table);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;caret-color:var(--accent)}
+body{font:400 17px/1.5 var(--sans);color:var(--ink);background:var(--table);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;caret-color:var(--accent);overflow-wrap:anywhere}
 ::selection{background:var(--accent);color:#fff}
 button{font:inherit;color:inherit;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -26,7 +26,7 @@ a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--line)}
 .under{position:absolute;height:40px;background:var(--sheet);border:1px solid var(--edge)}
 .page{position:relative;background:var(--page);border:1px solid var(--edge);box-shadow:0 22px 44px -30px rgba(0,0,0,.35);padding:22px clamp(20px,5vw,44px) 28px;min-height:min(760px,calc(100svh - 60px));display:flex;flex-direction:column;transition:transform .5s var(--out),opacity .35s}
 .sending .page{transform:translateY(-34px) rotate(-1.2deg);opacity:0}
-h1{font:400 clamp(34px,8.6vw,50px)/1.06 var(--serif);letter-spacing:-.02em;margin:clamp(22px,6vh,64px) 0 28px;text-wrap:balance}
+h1{font:400 clamp(34px,8.6vw,50px)/1.06 var(--serif);letter-spacing:-.02em;max-width:20ch;margin:clamp(22px,6vh,64px) 0 28px;text-wrap:balance}
 .wide h1{margin:clamp(14px,3vh,32px) 0 6px}
 h1.long{font-size:clamp(27px,6.2vw,36px);line-height:1.12}
 h2{font:400 clamp(26px,3.4vw,32px)/1.15 var(--serif);letter-spacing:-.015em;text-wrap:balance}
@@ -37,7 +37,7 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .err{color:var(--err);font-size:14px;margin-top:14px}
 
 /* papeleta */
-.opts{display:grid;gap:8px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .opt{position:relative;width:100%;display:grid;grid-template-columns:38px 1fr;align-items:start;gap:10px;padding:16px 16px 16px 12px;border:0;background:var(--sheet);font-size:20px;line-height:1.3;text-align:left;cursor:pointer;transition:color .2s,background-color .2s}
 .opt[aria-pressed=true]{background:#e8f0eb}
 .lt{position:relative;display:grid;place-items:center;width:30px;height:30px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -65,7 +65,9 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 
 /* índice de resultados con aguada */
 .res{margin-top:30px}
-.res>h3{color:var(--mut);margin-bottom:12px}
+.res>h3{font:400 clamp(20px,5vw,23px)/1.22 var(--serif);letter-spacing:-.01em;color:var(--ink);margin-bottom:8px;max-width:28ch;text-wrap:balance}
+/* signo de apertura colgado: el texto queda alineado con el margen, no con el «¿» */
+.hp{margin-left:-.4em}
 .lead{font:400 clamp(24px,5.6vw,30px)/1.25 var(--serif);letter-spacing:-.01em;margin:0 0 18px;max-width:30ch;text-wrap:pretty}
 .lead em{font-style:normal;color:var(--accent)}
 .lead.none{color:var(--mut)}
@@ -85,12 +87,14 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;margin-top:22px}
 @media(min-width:880px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:56px}.cols.rev{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 .toc h3{color:var(--mut);margin-bottom:8px}
-.toc ol{list-style:none;padding:0;display:grid;gap:4px}
+.toc ol{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .toc-i{width:100%;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:start;padding:12px 12px 12px 8px;border:0;background:none;text-align:left;cursor:pointer;font-size:17px;line-height:1.35;color:var(--ink)}
 .toc-i .lt,.opt .lt{margin-top:-3px}
 .toc-i .v{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
 .toc-i[aria-current=true]{font-weight:500;background:var(--sheet)}
 .toc-i[aria-current=true] .lt{color:var(--accent)}
+.toc-i .t{font:400 19px/1.25 var(--serif);letter-spacing:-.005em;text-wrap:balance}
+.toc-i[aria-current=true] .t{color:var(--ink)}
 @media(hover:hover) and (pointer:fine){.toc-i:hover .t{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}}
 .shown h2{margin-bottom:12px}
 
@@ -104,8 +108,11 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 @media(hover:hover) and (pointer:fine){.tabs button:hover{color:var(--ink)}}
 .qcard{padding:0 0 48px}
 .qcard:last-child{padding-bottom:8px}
-.qcard h2{font-size:24px;margin:0 0 6px;display:grid;grid-template-columns:auto 1fr;gap:12px}
-.qcard h2 .num{color:var(--dim);font-variant-numeric:tabular-nums}
+.qcard{display:grid;grid-template-columns:clamp(38px,7vw,58px) minmax(0,1fr);align-items:start}
+.qcard>*:not(.num){grid-column:2}
+/* número de capítulo colgado en el margen, como en una monografía */
+.qcard>.num{grid-column:1;grid-row:1/span 12;font:400 clamp(40px,6vw,54px)/.82 var(--serif);color:#7fa08e;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.03em}
+.qcard h2{font-size:clamp(24px,2.6vw,28px);line-height:1.14;letter-spacing:-.015em;margin:0 0 8px;max-width:32ch;text-wrap:balance}
 .qcard .meta{font-size:14px;color:var(--mut);margin-top:4px}
 .qcard .meta.open b{color:var(--accent-ink);font-weight:500}
 .qcard .os{color:var(--mut);font-size:15px}
@@ -240,6 +247,7 @@ const prevW = {};
 function growBars(){
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.meter span[data-w]').forEach(el => { el.style.transform = `scaleX(${el.dataset.w})`; prevW[el.dataset.k] = +el.dataset.w; })));
 }
+const qt = v => { const e = esc(v); return /^[¿¡]/.test(e) ? `<span class="hp">${e[0]}</span>${e.slice(1)}` : e; };
 function resultsHTML(q, head){
   const c = counts(q), t = tot(q), ord = q.options.map((_, k) => k).sort((a, b) => c[b] - c[a] || a - b), max = c[ord[0]];
   const winners = t ? ord.filter(k => c[k] === max) : [];
@@ -250,7 +258,7 @@ function resultsHTML(q, head){
     : `<p class="lead">${q.open ? 'Va por delante' : 'Ganó'} ${names[0]}, con el ${p} % de los votos.</p>`;
   const rows = ord.map(k => { const w = t ? c[k] / t : 0, key = q.id + ':' + k, from = prevW[key] ?? 0;
     return `<div class="ix${t && c[k] === max ? ' win' : ''}"><div class="ix-h"><span>${esc(q.options[k])}</span><span class="n">${votos(c[k])}</span><b>${pct(q, k)} %</b></div><div class="meter" aria-hidden="true"><span data-k="${key}" data-w="${w.toFixed(4)}" style="transform:scaleX(${from})"></span></div></div>`; }).join('');
-  return `<div class="res">${head || `<h3>${esc(q.q)}</h3>`}${big}<div>${rows}</div><p class="tot">${q.open ? votos(t) + ' hasta ahora. Se actualiza solo.' : votos(t) + '. Votación cerrada.'}</p></div>`;
+  return `<div class="res">${head || `<h3>${qt(q.q)}</h3>`}${big}<div>${rows}</div><p class="tot">${q.open ? votos(t) + ' hasta ahora. Se actualiza solo.' : votos(t) + '. Votación cerrada.'}</p></div>`;
 }
 
 /* ---------- índice de preguntas + resultados (página principal y panel) ---------- */
@@ -261,8 +269,8 @@ function browserHTML(){
   if (!list.length) return `<p class="sub" style="margin-top:22px">Aún no hay ninguna pregunta.</p>`;
   if (!list.some(q => q.id === sel)) sel = list[0].id;
   const q = list.find(x => x.id === sel), k = list.indexOf(q);
-  return `<div class="cols"><nav class="toc" aria-label="Preguntas"><h3>Preguntas</h3><ol>${list.map((x, j) => `<li><button class="toc-i" data-sel="${x.id}" aria-current="${x.id === sel}"><span class="lt">${circle}${j + 1}</span><span class="t">${esc(x.q)}</span><span class="v">${votos(tot(x))}</span></button></li>`).join('')}</ol></nav>
-    <div class="shown" id="shown">${resultsHTML(q, `<h2>${esc(q.q)}</h2>`)}</div></div>`;
+  return `<div class="cols"><nav class="toc" aria-label="Preguntas"><h3>Preguntas</h3><ol>${list.map((x, j) => `<li><button class="toc-i" data-sel="${x.id}" aria-current="${x.id === sel}"><span class="lt">${circle}${j + 1}</span><span class="t">${qt(x.q)}</span><span class="v">${votos(tot(x))}</span></button></li>`).join('')}</ol></nav>
+    <div class="shown" id="shown">${resultsHTML(q, `<h2>${qt(q.q)}</h2>`)}</div></div>`;
 }
 async function loadList(){
   try { list = await rpc('list_results'); listErr = false; } catch { listErr = true; }
@@ -300,7 +308,7 @@ function voteHTML(){
 </section></div>`;
   }
   return `<div class="stack">${unders(2)}<section class="page">
-    <h1 id="qh"${q.q.length > 90 ? ' class="long"' : ''}>${esc(q.q)}</h1>
+    <h1 id="qh"${q.q.length > 90 ? ' class="long"' : ''}>${qt(q.q)}</h1>
     <div class="opts" role="group" aria-labelledby="qh">${q.options.map((o, k) => `<button class="opt" data-opt="${k}" aria-pressed="${pick === k}"><span class="lt">${circle}${L(k)}</span><span>${esc(o)}</span></button>`).join('')}</div>
     <div class="foot"><p class="note">Tu voto no guarda ningún dato tuyo. Uno por móvil.</p><button class="btn" data-send ${pick === null || busy ? 'disabled' : ''}>${busy ? 'Enviando…' : pick === null ? 'Elige una opción' : 'Votar ' + L(pick)}</button></div>
     ${vErr ? `<p class="err" role="alert">${esc(vErr)}</p>` : ''}</section></div>`;
@@ -373,14 +381,14 @@ function paintOpts(w, focusI){
 function addOpt(w, at){ const a = optArr(w); if (a.length >= 12) return; a.splice(at, 0, ''); paintOpts(w, at); }
 function qcardHTML(q, k){
   const t = tot(q);
-  if (editId === q.id) return `<article class="qcard"><h2><span class="num">${k + 1}</span><span>Editar pregunta</span></h2>
+  if (editId === q.id) return `<article class="qcard"><span class="num" aria-hidden="true">${k + 1}</span><h2><span class="sr">Pregunta ${k + 1}: </span>Editar pregunta</h2>
     <label for="eq">Pregunta</label><input type="text" id="eq" maxlength="300" value="${esc(edQ)}">
     ${optsHTML('eo')}
     ${t ? '<p class="hint">Si cambias las opciones, el recuento de esta pregunta empieza de cero. El enlace y el QR no cambian.</p>' : '<p class="hint">El enlace y el QR no cambian.</p>'}
     ${formMsg && editId === q.id ? `<p class="err" role="alert">${esc(formMsg)}</p>` : ''}
     <div class="row acts"><button class="btn sm" data-save-edit="${q.id}">Guardar</button><button class="btn sm line" data-cancel-edit>Cancelar</button></div></article>`;
   const url = link(q.slug);
-  return `<article class="qcard"><h2><span class="num">${k + 1}</span><span>${esc(q.q)}</span></h2><p class="os">${q.options.map((o, j) => `<span><i>${L(j)}</i>${esc(o)}</span>`).join(' ')}</p>
+  return `<article class="qcard"><span class="num" aria-hidden="true">${k + 1}</span><h2><span class="sr">Pregunta ${k + 1}: </span>${qt(q.q)}</h2><p class="os">${q.options.map((o, j) => `<span><i>${L(j)}</i>${esc(o)}</span>`).join(' ')}</p>
     <div class="qr"><div class="qrbox${revealed.has(q.id) ? ' on' : ''}" id="qrb-${q.id}"><div class="soft" aria-hidden="true">${qrSVG(url)}</div><div class="sharp"${revealed.has(q.id) ? '' : ' aria-hidden="true"'}>${qrDots(url)}</div></div><div>
       <p class="meta${q.open ? ' open' : ''}"><b>${q.open ? 'Abierta' : 'Cerrada'}</b> · ${votos(t)}</p>
       <div class="row" style="margin-top:10px">${revealed.has(q.id) ? `<button class="btn sm line" data-hide="${q.id}">Volver a esconder</button>` : `<button class="btn sm" data-reveal="${q.id}">Descubrir QR</button>`}<button class="btn sm line" data-copy="${q.id}">${copied === q.id ? 'Copiado' : 'Copiar enlace'}</button></div></div></div>
