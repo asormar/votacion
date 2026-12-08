@@ -151,9 +151,33 @@ textarea{min-height:150px;resize:vertical;line-height:1.55}
 .list summary{cursor:pointer;font-weight:500;font-size:15px;padding:4px 0}
 .list summary::marker{color:var(--accent)}
 .list[open] summary{margin-bottom:10px}
-.new{background:var(--sheet);padding:22px clamp(18px,3vw,28px) 26px;align-self:start}
-.new input[type=text],.new .optlist input{background:#fff}
-.new h2{font-size:24px}
+.new{--h-bg:#e6eef3;--h-ink:#15324a;--h-mut:#3f5b73;--h-line:#6f889c;--h-btn:#15324a;--h-btn-hover:#0d2234;
+  background:var(--h-bg);color:var(--h-ink);padding:22px clamp(18px,3vw,28px) 26px;align-self:start;caret-color:var(--h-ink)}
+.new h2{font-size:24px;color:var(--h-ink)}
+.new .hint,.new .olt{color:var(--h-mut)}
+.new label,.new legend{color:var(--h-ink)}
+.new input[type=text]{background:#fff;border-color:var(--h-line);color:var(--ink)}
+.new input::placeholder{color:#6a7f90}
+.new :focus-visible{outline-color:var(--h-ink)}
+.new .ox{color:var(--h-mut)}
+.new .act{color:var(--h-ink);text-decoration-color:var(--h-line)}
+.new .btn.accent{background:var(--h-btn);border-color:var(--h-btn)}
+@media(hover:hover) and (pointer:fine){.new .btn.accent:not(:disabled):hover{background:var(--h-btn-hover);border-color:var(--h-btn-hover)}}
+.new ::selection{background:var(--h-ink)}
+/* móvil: el bloque va arriba y plegado; se abre con su propio botón */
+.new-toggle{display:none}
+@media(max-width:879px){
+  .cols.rev>.new{order:-1}
+  .new{padding:0}
+  .new-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 18px;border:0;background:none;color:var(--h-ink);font:400 22px/1.2 var(--serif);text-align:left;cursor:pointer}
+  .new-toggle svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;transition:transform .25s var(--out)}
+  .new-toggle[aria-expanded=true] svg{transform:rotate(45deg)}
+  .new>h2{display:none}
+  .new-body{padding:0 18px 22px}
+  .new:not(.open) .new-body{display:none}
+}
+/* escritorio: se queda a la vista mientras bajas por la lista */
+@media(min-width:880px){.new{position:sticky;top:16px}}
 
 /* ruleta */
 .reels{display:grid;gap:22px 28px;margin-top:22px}
@@ -310,6 +334,7 @@ async function send(){
 /* ---------- organizador ---------- */
 let tab = null, aq = null, panelErr = '', editId = null, edQ = '', edO = ['', ''], draftQ = '', draftO = ['', ''], formMsg = '', armed = null, armTimer = null, copied = null;
 const revealed = new Set();
+let newOpen = false;
 const parseNames = t => (t || '').split('\n').map(s => s.trim()).filter(Boolean);
 let NAMES = parseNames(store.get('vn')), namesFromServer = false, listOpen = false, namesState = '', namesTimer = null;
 let picks = [null, null], absent = [], spinning = false;
@@ -334,7 +359,7 @@ const optArr = w => w === 'no' ? draftO : edO;
 function optsHTML(w){
   const a = optArr(w);
   return `<fieldset class="optlist"><legend>Opciones</legend>
-    ${a.map((v, i) => `<div class="orow"><span class="olt" aria-hidden="true">${L(i)}</span><input type="text" id="${w}-${i}" data-o="${w}" data-i="${i}" maxlength="120" value="${esc(v)}" placeholder="Opción ${L(i)}" aria-label="Opción ${L(i)}"><button type="button" class="ox" data-orm="${w}" data-i="${i}" aria-label="Quitar la opción ${L(i)}" ${a.length <= 2 ? 'disabled' : ''}>${xIcon}</button></div>`).join('')}
+    ${a.map((v, i) => `<div class="orow"><span class="olt" aria-hidden="true">${L(i)}</span><input type="text" id="${w}-${i}" data-o="${w}" data-i="${i}" maxlength="120" value="${esc(v)}" placeholder="Opción ${L(i)}" aria-label="Opción ${L(i)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="next"><button type="button" class="ox" data-orm="${w}" data-i="${i}" aria-label="Quitar la opción ${L(i)}" ${a.length <= 2 ? 'disabled' : ''}>${xIcon}</button></div>`).join('')}
     ${a.length < 12 ? `<button type="button" class="act addopt" data-oadd="${w}">${plusIcon}Añadir opción</button>` : '<p class="hint" style="margin-left:28px">Máximo 12 opciones.</p>'}</fieldset>`;
 }
 function paintOpts(w, focusI){
@@ -390,14 +415,16 @@ function rouletteHTML(){
 function panelHTML(){
   if (!aq && !panelErr) return `<section class="page"><div class="bar"><span class="total">&nbsp;</span></div><p class="sub" style="margin-top:40px">Cargando…</p></section>`;
   if (!tab) tab = aq && aq.length ? 'resultados' : 'preguntas';
+  if (!(aq || []).length || draftQ || draftO.some(Boolean) || formMsg) newOpen = true;
   const total = (aq || []).reduce((a, q) => a + tot(q), 0);
   let body;
   if (tab === 'preguntas') body = `<div class="cols rev"><div>${(aq || []).length ? aq.map(qcardHTML).join('') : '<p class="sub">Aún no hay ninguna pregunta.</p>'}</div>
-      <form class="new" id="newq"><h2>Nueva pregunta</h2><p class="hint">Cada pregunta tiene su propio QR, y quien lo escanea solo ve esa pregunta. Pon cada QR en su diapositiva.</p>
-        <label for="nq">Pregunta</label><input type="text" id="nq" maxlength="300" value="${esc(draftQ)}" placeholder="¿Qué propuesta desarrollamos?">
+      <form class="new${newOpen ? ' open' : ''}" id="newq" aria-labelledby="newh"><button type="button" class="new-toggle" data-newtoggle aria-expanded="${newOpen}" aria-controls="newbody">Nueva pregunta${plusIcon}</button><h2 id="newh">Nueva pregunta</h2>
+        <div class="new-body" id="newbody"><p class="hint">Cada pregunta tiene su propio QR, y quien lo escanea solo ve esa pregunta. Pon cada QR en su diapositiva.</p>
+        <label for="nq">Pregunta</label><input type="text" id="nq" maxlength="300" value="${esc(draftQ)}" placeholder="¿Qué propuesta desarrollamos?" autocomplete="off" autocapitalize="sentences" enterkeyhint="next">
         ${optsHTML('no')}
         ${formMsg && editId === null ? `<p class="err" role="alert">${esc(formMsg)}</p>` : ''}
-        <div class="row acts"><button class="btn accent" type="submit">Crear pregunta</button></div></form></div>`;
+        <div class="row acts"><button class="btn accent" type="submit">Crear pregunta</button></div></div></form></div>`;
   else if (tab === 'resultados') body = `<div id="browser">${browserHTML()}</div>`;
   else body = `<div class="cols rev"><div id="rl">${rouletteHTML()}</div>
       <div><details class="list" id="namesBox" ${listOpen || NAMES.length < 2 ? 'open' : ''}><summary>${namesLabel()}</summary><label for="names" class="sr">Lista de la clase, una persona por línea</label><textarea id="names" class="names" rows="4">${esc(NAMES.join('\n'))}</textarea><p class="hint" id="namesHint">${namesHint()}</p></details></div></div>`;
@@ -494,6 +521,7 @@ document.addEventListener('click', e => {
   const ed = t.closest('[data-edit]'); if (ed){ const q = aq.find(x => x.id === +ed.dataset.edit); editId = q.id; edQ = q.q; edO = q.options.slice(); formMsg = ''; render(); $('#eq')?.focus(); return; }
   if (t.closest('[data-cancel-edit]')){ const id = editId; editId = null; formMsg = ''; render(); $(`[data-edit="${id}"]`)?.focus(); return; }
   const se = t.closest('[data-save-edit]'); if (se){ const id = +se.dataset.saveEdit; se.disabled = true; save(id, edQ, edO).then(ok => { if (ok){ editId = null; say('Pregunta guardada.'); } render(); if (ok) $(`[data-edit="${id}"]`)?.focus(); }); return; }
+  const nt = t.closest('[data-newtoggle]'); if (nt){ newOpen = !newOpen; const f = $('#newq'); f.classList.toggle('open', newOpen); nt.setAttribute('aria-expanded', newOpen); if (newOpen) $('#nq')?.focus(); return; }
   const oa = t.closest('[data-oadd]'); if (oa){ addOpt(oa.dataset.oadd, optArr(oa.dataset.oadd).length); return; }
   const orm = t.closest('[data-orm]'); if (orm){ const w = orm.dataset.orm, i = +orm.dataset.i, arr = optArr(w); if (arr.length > 2){ arr.splice(i, 1); paintOpts(w, i); } return; }
   const a = t.closest('[data-act]'); if (a){ act(+a.dataset.id, a.dataset.act); return; }
@@ -516,7 +544,9 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   const btn = e.target.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Creando…';
   const id = await save(null, draftQ, draftO);
-  if (id){ draftQ = ''; draftO = ['', '']; render(); say('Pregunta creada con su QR.'); } else render();
+  if (id){ draftQ = ''; draftO = ['', '']; newOpen = false; render(); say('Pregunta creada con su QR.');
+    const card = $(`[data-reveal="${id}"]`); if (card){ card.closest('.qcard').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'}); card.focus({preventScroll: true}); } }
+  else render();
 });
 document.addEventListener('input', e => {
   const t = e.target;
@@ -537,6 +567,7 @@ document.addEventListener('paste', e => {
   arr.length = Math.min(arr.length, 12); paintOpts(w, Math.min(last, 11));
 });
 document.addEventListener('keydown', e => {
+  if ((e.target.id === 'nq' || e.target.id === 'eq') && e.key === 'Enter' && !e.isComposing){ e.preventDefault(); $(e.target.id === 'nq' ? '#no-0' : '#eo-0')?.focus(); return; }
   const ot = e.target.dataset?.o ? e.target : null;
   if (ot && e.key === 'Enter'){ e.preventDefault(); addOpt(ot.dataset.o, +ot.dataset.i + 1); return; }
   if (ot && e.key === 'Backspace' && !ot.value && optArr(ot.dataset.o).length > 2){ e.preventDefault(); const w = ot.dataset.o, i = +ot.dataset.i; optArr(w).splice(i, 1); paintOpts(w, i - 1); return; }
@@ -547,7 +578,6 @@ document.addEventListener('keydown', e => {
     tab = TABS[j][0]; editId = null; formMsg = ''; render(); $('#t-' + tab)?.focus(); return;
   }
   if (editId !== null && e.key === 'Escape'){ const id = editId; editId = null; formMsg = ''; render(); $(`[data-edit="${id}"]`)?.focus(); return; }
-  if (editId !== null && e.key === 'Enter' && e.target.id === 'eq'){ e.preventDefault(); $(`[data-save-edit="${editId}"]`)?.click(); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 
