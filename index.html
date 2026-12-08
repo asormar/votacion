@@ -113,7 +113,10 @@ label{display:block;font-weight:500;font-size:15px;margin:16px 0 6px}
 textarea,input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:0}
 textarea::placeholder,input::placeholder{color:var(--dim)}
 textarea{min-height:150px;resize:vertical;line-height:1.55}
-.names{min-height:260px}
+.names{min-height:0;overflow:hidden;resize:none;field-sizing:content}
+.list summary{cursor:pointer;font-weight:500;font-size:15px;padding:4px 0}
+.list summary::marker{color:var(--accent)}
+.list[open] summary{margin-bottom:10px}
 .new{background:var(--sheet);border:1px solid var(--edge);padding:18px 20px 22px;align-self:start}
 .new h2{font-size:24px}
 
@@ -264,7 +267,8 @@ async function send(){
 
 /* ---------- organizador ---------- */
 let tab = null, aq = null, panelErr = '', editId = null, edQ = '', edO = '', draftQ = '', draftO = '', formMsg = '', armed = null, armTimer = null, copied = null;
-let NAMES = (store.get('vn') || '').split('\n').map(s => s.trim()).filter(Boolean);
+const parseNames = t => (t || '').split('\n').map(s => s.trim()).filter(Boolean);
+let NAMES = parseNames(store.get('vn')), namesFromServer = false, listOpen = false, namesState = '', namesTimer = null;
 let picks = [null, null], absent = [], spinning = false;
 const link = s => URL_PAGINA + '?p=' + encodeURIComponent(s);
 async function loadAdmin(){
@@ -272,6 +276,7 @@ async function loadAdmin(){
     const r = await rpc('admin_list', {p_key: adminKey});
     if (!r.ok){ store.del('vk'); adminKey = null; location.replace(location.pathname); return; }
     aq = r.questions; list = aq; panelErr = '';
+    if (!namesFromServer){ namesFromServer = true; if (parseNames(r.names).length){ NAMES = parseNames(r.names); store.set('vn', NAMES.join('\n')); } }
   } catch { panelErr = 'Sin conexión con la base de datos. Se volverá a intentar en unos segundos.'; }
 }
 function qrSVG(text){
@@ -314,7 +319,17 @@ const split = n => { const k = n.indexOf(','); return k > 0 ? {f: n.slice(k + 1)
 const full = n => { const x = split(n); return (x.f + ' ' + x.l).trim(); };
 const cell = n => { const x = split(n); return `<div><span class="nf">${esc(x.f)}</span><span class="nl">${esc(x.l)}</span></div>`; };
 const pool = (except = []) => NAMES.map((_, k) => k).filter(k => !absent.includes(k) && !except.includes(k));
-const namesHint = () => NAMES.length ? `${NAMES.length} personas. Una por línea; vale «Apellidos, Nombre». La lista se guarda solo en este navegador, nunca en la web.` : 'Pega aquí la lista de la clase, una persona por línea. Se guarda solo en este navegador, nunca en la web.';
+const namesHint = () => (namesState ? namesState + ' ' : '') + (NAMES.length ? 'Una persona por línea; vale «Apellidos, Nombre». Solo se ve con tu enlace de organizador, nunca en la web pública.' : 'Pega aquí la lista de la clase, una persona por línea. Solo se ve con tu enlace de organizador.');
+const namesLabel = () => 'Lista de la clase · ' + (NAMES.length === 1 ? '1 persona' : NAMES.length + ' personas');
+function fit(){ const t = $('#names'); if (t && t.offsetParent){ t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; } }
+function saveNames(){
+  clearTimeout(namesTimer); namesState = 'Guardando…';
+  namesTimer = setTimeout(async () => {
+    try { const r = await rpc('admin_names', {p_key: adminKey, p_names: NAMES.join('\n')}); namesState = r.ok ? 'Guardada.' : 'No se ha podido guardar la lista.'; }
+    catch { namesState = 'No se ha podido guardar la lista. Comprueba la conexión.'; }
+    const h = $('#namesHint'); if (h) h.textContent = namesHint();
+  }, 700);
+}
 function panelHTML(){
   if (!aq && !panelErr) return `<section class="page">${run('Votación anónima · organizador', '')}<p class="sub" style="margin-top:40px">Cargando…</p></section>`;
   if (!tab) tab = aq && aq.length ? 'resultados' : 'preguntas';
@@ -332,7 +347,7 @@ function panelHTML(){
       <button class="btn accent spin" data-spin ${spinning || pool().length < 2 ? 'disabled' : ''}>${picks[0] === null ? 'Girar la ruleta' : 'Volver a girar las dos'}</button>
       ${NAMES.length < 2 ? '<p class="hint">Pega al menos dos nombres en la lista para girar.</p>' : ''}
       ${absent.length ? `<p class="absent">No están en clase: ${absent.map(a => `<s>${esc(full(NAMES[a]))}</s>`).join('')} <button class="pill" data-reset-absent>Vaciar</button></p>` : ''}</div>
-      <div><label for="names" style="margin-top:0">Lista de la clase</label><textarea id="names" class="names">${esc(NAMES.join('\n'))}</textarea><p class="hint" id="namesHint">${namesHint()}</p></div></div>`;
+      <div><details class="list" id="namesBox" ${listOpen || NAMES.length < 2 ? 'open' : ''}><summary>${namesLabel()}</summary><label for="names" class="sr">Lista de la clase, una persona por línea</label><textarea id="names" class="names" rows="4">${esc(NAMES.join('\n'))}</textarea><p class="hint" id="namesHint">${namesHint()}</p></details></div></div>`;
   return `<section class="page">${run('Votación anónima · organizador', votos(total) + ' en total')}
     <div class="tabs" role="tablist">${[['preguntas', 'Preguntas'], ['resultados', 'Resultados'], ['ruleta', 'Ruleta']].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
     ${panelErr ? `<p class="err" role="alert">${esc(panelErr)}</p>` : ''}${body}
@@ -385,6 +400,7 @@ function render(){
   const d = $('#desk');
   d.className = 'desk' + (mode === 'voto' ? '' : ' wide');
   d.innerHTML = mode === 'voto' ? voteHTML() : mode === 'panel' ? panelHTML() : publicHTML();
+  fit();
 }
 function busyForm(){
   const a = document.activeElement;
@@ -435,10 +451,11 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'nq') draftQ = t.value; else if (t.id === 'no') draftO = t.value;
   else if (t.id === 'eq') edQ = t.value; else if (t.id === 'eo') edO = t.value;
-  else if (t.id === 'names'){ NAMES = t.value.split('\n').map(s => s.trim()).filter(Boolean); store.set('vn', NAMES.join('\n')); picks = [null, null]; absent = [];
-    $('#namesHint').textContent = namesHint(); const sp = $('[data-spin]'); if (sp) sp.disabled = pool().length < 2; }
+  else if (t.id === 'names'){ NAMES = parseNames(t.value); store.set('vn', NAMES.join('\n')); picks = [null, null]; absent = []; fit(); saveNames();
+    $('#namesHint').textContent = namesHint(); const sm = $('#namesBox summary'); if (sm) sm.textContent = namesLabel(); const sp = $('[data-spin]'); if (sp) sp.disabled = pool().length < 2; }
 });
 document.addEventListener('focusout', e => { if (e.target.id === 'names' && tab === 'ruleta') render(); });
+document.addEventListener('toggle', e => { if (e.target.id === 'namesBox'){ listOpen = e.target.open; fit(); } }, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 
 (async () => {
