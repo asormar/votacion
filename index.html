@@ -26,9 +26,8 @@ a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--line)}
 .under{position:absolute;height:40px;background:var(--sheet);border:1px solid var(--edge)}
 .page{position:relative;background:var(--page);border:1px solid var(--edge);box-shadow:0 22px 44px -30px rgba(0,0,0,.35);padding:22px clamp(20px,5vw,44px) 28px;min-height:min(760px,calc(100svh - 60px));display:flex;flex-direction:column;transition:transform .5s var(--out),opacity .35s}
 .sending .page{transform:translateY(-34px) rotate(-1.2deg);opacity:0}
-.run{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--mut);padding-bottom:12px;border-bottom:1px solid var(--ink)}
-h1{font:400 clamp(34px,8.6vw,50px)/1.06 var(--serif);letter-spacing:-.02em;margin:clamp(40px,9vh,84px) 0 28px;text-wrap:balance}
-.wide h1{margin:clamp(30px,6vh,56px) 0 6px}
+h1{font:400 clamp(34px,8.6vw,50px)/1.06 var(--serif);letter-spacing:-.02em;margin:clamp(22px,6vh,64px) 0 28px;text-wrap:balance}
+.wide h1{margin:clamp(14px,3vh,32px) 0 6px}
 h1.long{font-size:clamp(27px,6.2vw,36px);line-height:1.12}
 h2{font:400 clamp(26px,3.4vw,32px)/1.15 var(--serif);letter-spacing:-.015em;text-wrap:balance}
 h3{font-weight:500;font-size:15px;line-height:1.35}
@@ -38,8 +37,9 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .err{color:var(--err);font-size:14px;margin-top:14px}
 
 /* papeleta */
-.opts{border-top:1px solid var(--ink)}
-.opt{position:relative;width:100%;display:grid;grid-template-columns:38px 1fr;align-items:start;gap:10px;padding:17px 0;border:0;border-bottom:1px solid var(--hair);background:none;font-size:20px;line-height:1.3;text-align:left;cursor:pointer;transition:color .2s}
+.opts{display:grid;gap:8px}
+.opt{position:relative;width:100%;display:grid;grid-template-columns:38px 1fr;align-items:start;gap:10px;padding:16px 16px 16px 12px;border:0;background:var(--sheet);font-size:20px;line-height:1.3;text-align:left;cursor:pointer;transition:color .2s,background-color .2s}
+.opt[aria-pressed=true]{background:#e8f0eb}
 .lt{position:relative;display:grid;place-items:center;width:30px;height:30px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
 .lt svg{position:absolute;inset:-4px;width:38px;height:38px;overflow:visible}
 .lt svg path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .45s cubic-bezier(.4,0,.2,1)}
@@ -62,7 +62,6 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .act:disabled{color:var(--dim);text-decoration:none;cursor:default}
 .act.del{color:var(--err)}
 @media(hover:hover) and (pointer:fine){.act:not(:disabled):hover{text-decoration-color:currentColor}}
-.close{margin-top:auto;padding-top:40px;font-size:13px;color:var(--mut)}
 
 /* índice de resultados con aguada */
 .res{margin-top:30px}
@@ -77,7 +76,7 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .ix.win .ix-h{font-weight:500}
 .ix.win .ix-h b{color:var(--accent)}
 /* barra: línea de base fina y relleno de tinta; la que va por delante, en verde */
-.meter{position:relative;height:10px;margin-top:8px;background:linear-gradient(var(--hair),var(--hair)) left bottom/100% 1px no-repeat}
+.meter{position:relative;height:10px;margin-top:8px;background:#efefeb}
 .meter span{position:absolute;inset:0;background:var(--dim);transform-origin:left;transition:transform .8s var(--out)}
 .ix.win .meter span{background:var(--accent)}
 .tot{color:var(--mut);font-size:13px;margin-top:10px}
@@ -86,11 +85,11 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;margin-top:22px}
 @media(min-width:880px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:56px}.cols.rev{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 .toc h3{color:var(--mut);margin-bottom:8px}
-.toc ol{list-style:none;padding:0;border-top:1px solid var(--ink)}
-.toc-i{width:100%;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:start;padding:14px 0;border:0;border-bottom:1px solid var(--hair);background:none;text-align:left;cursor:pointer;font-size:17px;line-height:1.35;color:var(--ink)}
+.toc ol{list-style:none;padding:0;display:grid;gap:4px}
+.toc-i{width:100%;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:start;padding:12px 12px 12px 8px;border:0;background:none;text-align:left;cursor:pointer;font-size:17px;line-height:1.35;color:var(--ink)}
 .toc-i .lt,.opt .lt{margin-top:-3px}
 .toc-i .v{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
-.toc-i[aria-current=true]{font-weight:500}
+.toc-i[aria-current=true]{font-weight:500;background:var(--sheet)}
 .toc-i[aria-current=true] .lt{color:var(--accent)}
 @media(hover:hover) and (pointer:fine){.toc-i:hover .t{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}}
 .shown h2{margin-bottom:12px}
@@ -197,7 +196,7 @@ textarea{min-height:150px;resize:vertical;line-height:1.55}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<main id="desk" class="desk"><div class="stack"><section class="page"><div class="run"><span>Votación anónima</span><span></span></div><p class="sub" style="margin-top:40px">Cargando…</p></section></div></main>
+<main id="desk" class="desk"><div class="stack"><section class="page"><p class="sub" style="margin-top:24px">Cargando…</p></section></div></main>
 <noscript><p style="max-width:640px;margin:0 auto;padding:0 14px">Para votar hace falta activar JavaScript en el navegador.</p></noscript>
 <p id="live" class="sr" aria-live="polite"></p>
 <script>
@@ -216,7 +215,6 @@ const say = t => { $('#live').textContent = ''; setTimeout(() => { $('#live').te
 const votos = n => n === 1 ? '1 voto' : n + ' votos';
 const circle = '<svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 4.5c8.4.3 14.3 6.6 13.9 14.8-.4 8-7.1 13.9-15 13.4C10 32.3 4.4 26 4.8 18.2 5.2 11 10.9 5.6 18.4 5.4"/></svg>';
 const unders = n => Array.from({length: n}, (_, k) => `<div class="under" style="top:${-(k + 1) * 7}px;left:${(k + 1) * 7}px;right:${(k + 1) * 7}px;opacity:${.85 - k * .25}" aria-hidden="true"></div>`).reverse().join('');
-const run = (left, right) => `<div class="run"><span>${left}</span><span>${right || ''}</span></div>`;
 
 async function rpc(fn, body){
   const r = await fetch(API + fn, {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
@@ -272,7 +270,7 @@ async function loadList(){
 
 /* ---------- público: página principal ---------- */
 function publicHTML(){
-  return `<section class="page">${run('Votación anónima', 'Resultados')}<h1>Resultados</h1><div id="browser">${browserHTML()}</div></section>`;
+  return `<section class="page"><h1>Resultados</h1><div id="browser">${browserHTML()}</div></section>`;
 }
 
 /* ---------- votante: una pregunta ---------- */
@@ -291,17 +289,17 @@ async function loadQuestion(){
   } catch { if (vState === 'loading') vState = 'error'; }
 }
 function voteHTML(){
-  if (vState === 'loading') return `<div class="stack"><section class="page">${run('Votación anónima', '')}<p class="sub" style="margin-top:40px">Cargando la pregunta…</p></section></div>`;
-  if (vState === 'error') return `<div class="stack"><section class="page">${run('Votación anónima', '')}<h1>No se ha podido cargar la pregunta.</h1><p class="sub">Comprueba que tienes conexión y vuelve a intentarlo.</p><div class="foot"><button class="btn" data-retry>Reintentar</button></div></section></div>`;
-  if (vState === 'missing') return `<div class="stack"><section class="page">${run('Votación anónima', '')}<h1>Este enlace no lleva a ninguna pregunta.</h1><p class="sub">Vuelve a escanear el código de la diapositiva.</p></section></div>`;
+  if (vState === 'loading') return `<div class="stack"><section class="page"><p class="sub" style="margin-top:24px">Cargando la pregunta…</p></section></div>`;
+  if (vState === 'error') return `<div class="stack"><section class="page"><h1>No se ha podido cargar la pregunta.</h1><p class="sub">Comprueba que tienes conexión y vuelve a intentarlo.</p><div class="foot"><button class="btn" data-retry>Reintentar</button></div></section></div>`;
+  if (vState === 'missing') return `<div class="stack"><section class="page"><h1>Este enlace no lleva a ninguna pregunta.</h1><p class="sub">Vuelve a escanear el código de la diapositiva.</p></section></div>`;
   const q = qv;
   if (vState === 'voted' || !q.open){
     const title = vState === 'voted' ? (justVoted ? 'Gracias por votar.' : 'Ya has votado esta pregunta.') : 'Esta pregunta está cerrada.';
-    return `<div class="stack">${unders(1)}<section class="page">${run('Votación anónima', q.open ? 'Abierta' : 'Cerrada')}
+    return `<div class="stack">${unders(1)}<section class="page">
       <h1 style="margin-bottom:0">${title}</h1>${resultsHTML(q)}
-      <p class="close">Tu voto no guarda ningún dato tuyo. Ya puedes volver a la presentación.</p></section></div>`;
+</section></div>`;
   }
-  return `<div class="stack">${unders(2)}<section class="page">${run('Votación anónima', 'Abierta')}
+  return `<div class="stack">${unders(2)}<section class="page">
     <h1 id="qh"${q.q.length > 90 ? ' class="long"' : ''}>${esc(q.q)}</h1>
     <div class="opts" role="group" aria-labelledby="qh">${q.options.map((o, k) => `<button class="opt" data-opt="${k}" aria-pressed="${pick === k}"><span class="lt">${circle}${L(k)}</span><span>${esc(o)}</span></button>`).join('')}</div>
     <div class="foot"><p class="note">Tu voto no guarda ningún dato tuyo. Uno por móvil.</p><button class="btn" data-send ${pick === null || busy ? 'disabled' : ''}>${busy ? 'Enviando…' : pick === null ? 'Elige una opción' : 'Votar ' + L(pick)}</button></div>
@@ -418,7 +416,7 @@ function rouletteHTML(){
       ${absent.length ? `<p class="absent">No están en clase: ${absent.map(a => `<s>${esc(full(NAMES[a]))}</s>`).join('')} <button class="act" data-reset-absent>Vaciar</button></p>` : ''}`;
 }
 function panelHTML(){
-  if (!aq && !panelErr) return `<section class="page"><div class="bar"><span class="total">&nbsp;</span></div><p class="sub" style="margin-top:40px">Cargando…</p></section>`;
+  if (!aq && !panelErr) return `<section class="page"><div class="bar"><span class="total">&nbsp;</span></div><p class="sub" style="margin-top:24px">Cargando…</p></section>`;
   if (!tab) tab = aq && aq.length ? 'resultados' : 'preguntas';
   if (!(aq || []).length || draftQ || draftO.some(Boolean) || formMsg) newOpen = true;
   const total = (aq || []).reduce((a, q) => a + tot(q), 0);
