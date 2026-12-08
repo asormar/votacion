@@ -29,6 +29,7 @@ a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--line)}
 .run{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--mut);padding-bottom:12px;border-bottom:1px solid var(--ink)}
 h1{font:400 clamp(34px,8.6vw,50px)/1.06 var(--serif);letter-spacing:-.02em;margin:clamp(40px,9vh,84px) 0 28px;text-wrap:balance}
 .wide h1{margin:clamp(30px,6vh,56px) 0 6px}
+h1.long{font-size:clamp(27px,6.2vw,36px);line-height:1.12}
 h2{font:400 clamp(26px,3.4vw,32px)/1.15 var(--serif);letter-spacing:-.015em;text-wrap:balance}
 h3{font-weight:500;font-size:15px;line-height:1.35}
 .sub{color:var(--mut)}
@@ -38,7 +39,7 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 
 /* papeleta */
 .opts{border-top:1px solid var(--ink)}
-.opt{position:relative;width:100%;display:grid;grid-template-columns:38px 1fr;align-items:center;gap:10px;padding:17px 0;border:0;border-bottom:1px solid var(--hair);background:none;font-size:20px;line-height:1.3;text-align:left;cursor:pointer;transition:color .2s}
+.opt{position:relative;width:100%;display:grid;grid-template-columns:38px 1fr;align-items:start;gap:10px;padding:17px 0;border:0;border-bottom:1px solid var(--hair);background:none;font-size:20px;line-height:1.3;text-align:left;cursor:pointer;transition:color .2s}
 .lt{position:relative;display:grid;place-items:center;width:30px;height:30px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
 .lt svg{position:absolute;inset:-4px;width:38px;height:38px;overflow:visible}
 .lt svg path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .45s cubic-bezier(.4,0,.2,1)}
@@ -60,6 +61,7 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .act{min-height:44px;padding:0;border:0;background:none;font-size:15px;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:1px;transition:text-decoration-color .2s,transform .16s var(--out);white-space:nowrap}
 .act:disabled{color:var(--dim);text-decoration:none;cursor:default}
 .act.del{color:var(--err)}
+.close .act{min-height:0;font-size:inherit;color:var(--mut)}
 @media(hover:hover) and (pointer:fine){.act:not(:disabled):hover{text-decoration-color:currentColor}}
 .close{margin-top:auto;padding-top:40px;font-size:13px;color:var(--mut)}
 
@@ -84,7 +86,7 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .toc h3{color:var(--mut);margin-bottom:8px}
 .toc ol{list-style:none;padding:0;border-top:1px solid var(--ink)}
 .toc-i{width:100%;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:start;padding:14px 0;border:0;border-bottom:1px solid var(--hair);background:none;text-align:left;cursor:pointer;font-size:17px;line-height:1.35;color:var(--ink)}
-.toc-i .lt{margin-top:-3px}
+.toc-i .lt,.opt .lt{margin-top:-3px}
 .toc-i .v{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
 .toc-i[aria-current=true]{font-weight:500}
 .toc-i[aria-current=true] .lt{color:var(--accent)}
@@ -102,7 +104,7 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .qcard .meta{font-size:14px;color:var(--mut);margin-top:4px}
 .qcard .meta.open b{color:var(--accent-ink);font-weight:500}
 .qcard .os{color:var(--mut);font-size:15px}
-.qcard .os span{white-space:nowrap;margin-right:16px}
+.qcard .os span{display:inline-block;max-width:100%;margin-right:16px}
 .qcard .os i{font-style:normal;color:var(--dim);margin-right:5px}
 .qr{display:grid;grid-template-columns:128px 1fr;gap:18px;align-items:center;margin-top:16px}
 .qr svg{width:128px;height:128px;display:block;border:1px solid var(--hair)}
@@ -160,7 +162,7 @@ const say = t => { $('#live').textContent = ''; setTimeout(() => { $('#live').te
 const votos = n => n === 1 ? '1 voto' : n + ' votos';
 const circle = '<svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 4.5c8.4.3 14.3 6.6 13.9 14.8-.4 8-7.1 13.9-15 13.4C10 32.3 4.4 26 4.8 18.2 5.2 11 10.9 5.6 18.4 5.4"/></svg>';
 const unders = n => Array.from({length: n}, (_, k) => `<div class="under" style="top:${-(k + 1) * 7}px;left:${(k + 1) * 7}px;right:${(k + 1) * 7}px;opacity:${.85 - k * .25}" aria-hidden="true"></div>`).reverse().join('');
-const run = (left, right, off) => `<div class="run"><span>${left}</span><span${right && off !== undefined ? ` class="st${off ? ' off' : ''}"` : ''}>${right || ''}</span></div>`;
+const run = (left, right) => `<div class="run"><span>${left}</span><span>${right || ''}</span></div>`;
 
 async function rpc(fn, body){
   const r = await fetch(API + fn, {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
@@ -190,7 +192,7 @@ function resultsHTML(q, head){
   const big = !t ? `<p class="lead none">${q.open ? 'Aún no ha votado nadie.' : 'Nadie votó esta pregunta.'}</p>`
     : winners.length > 1 ? `<p class="lead">${q.open ? 'Van empatadas' : 'Quedaron empatadas'} ${and(names)}, con el ${p} % cada una.</p>`
     : `<p class="lead">${q.open ? 'Va por delante' : 'Ganó'} ${names[0]}, con el ${p} % de los votos.</p>`;
-  const rows = ord.map(k => `<div class="ix${t && c[k] === max ? ' win' : ''}" style="--d:${(t ? .03 + .2 * c[k] / max : 0).toFixed(3)}"><span>${esc(q.options[k])}<small>${c[k]}</small></span><i></i><b>${pct(q, k)} %</b></div>`).join('');
+  const rows = ord.map(k => `<div class="ix${t && c[k] === max ? ' win' : ''}" style="--d:${(t ? .03 + .2 * c[k] / max : 0).toFixed(3)}"><span>${esc(q.options[k])}<small>${c[k]}<span class="sr"> ${c[k] === 1 ? 'voto' : 'votos'}</span></small></span><i></i><b>${pct(q, k)} %</b></div>`).join('');
   return `<div class="res">${head || `<h3>${esc(q.q)}</h3>`}${big}<div>${rows}</div><p class="tot">${q.open ? votos(t) + ' hasta ahora. Se actualiza solo.' : votos(t) + '. Votación cerrada.'}</p></div>`;
 }
 
@@ -241,7 +243,7 @@ function voteHTML(){
       <p class="close">Tu voto no guarda ningún dato tuyo. Ya puedes volver a la presentación.</p></section></div>`;
   }
   return `<div class="stack">${unders(2)}<section class="page">${run('Votación anónima', 'Abierta')}
-    <h1 id="qh">${esc(q.q)}</h1>
+    <h1 id="qh"${q.q.length > 90 ? ' class="long"' : ''}>${esc(q.q)}</h1>
     <div class="opts" role="group" aria-labelledby="qh">${q.options.map((o, k) => `<button class="opt" data-opt="${k}" aria-pressed="${pick === k}"><span class="lt">${circle}${L(k)}</span><span>${esc(o)}</span></button>`).join('')}</div>
     <div class="foot"><p class="note">Tu voto no guarda ningún dato tuyo. Uno por móvil.</p><button class="btn" data-send ${pick === null || busy ? 'disabled' : ''}>${busy ? 'Enviando…' : pick === null ? 'Elige una opción' : 'Votar ' + L(pick)}</button></div>
     ${vErr ? `<p class="err" role="alert">${esc(vErr)}</p>` : ''}</section></div>`;
@@ -331,6 +333,13 @@ function saveNames(){
     const h = $('#namesHint'); if (h) h.textContent = namesHint();
   }, 700);
 }
+function rouletteHTML(){
+  return `<p class="sub">Dos personas al azar de la lista de la clase.</p>
+      <div class="reels">${reelHTML(0)}${reelHTML(1)}</div>
+      <button class="btn accent spin" data-spin ${spinning || pool().length < 2 ? 'disabled' : ''}>${picks[0] === null ? 'Girar la ruleta' : 'Volver a girar las dos'}</button>
+      ${NAMES.length < 2 ? '<p class="hint">Pega al menos dos nombres en la lista para girar.</p>' : ''}
+      ${absent.length ? `<p class="absent">No están en clase: ${absent.map(a => `<s>${esc(full(NAMES[a]))}</s>`).join('')} <button class="act" data-reset-absent>Vaciar</button></p>` : ''}`;
+}
 function panelHTML(){
   if (!aq && !panelErr) return `<section class="page">${run('Votación anónima · organizador', '')}<p class="sub" style="margin-top:40px">Cargando…</p></section>`;
   if (!tab) tab = aq && aq.length ? 'resultados' : 'preguntas';
@@ -343,17 +352,14 @@ function panelHTML(){
         ${formMsg && editId === null ? `<p class="err" role="alert">${esc(formMsg)}</p>` : ''}
         <div class="row acts"><button class="btn accent" type="submit">Crear pregunta</button></div></form></div>`;
   else if (tab === 'resultados') body = `<div id="browser">${browserHTML()}</div>`;
-  else body = `<div class="cols rev"><div><p class="sub">Dos personas al azar de la lista de la clase.</p>
-      <div class="reels">${reelHTML(0)}${reelHTML(1)}</div>
-      <button class="btn accent spin" data-spin ${spinning || pool().length < 2 ? 'disabled' : ''}>${picks[0] === null ? 'Girar la ruleta' : 'Volver a girar las dos'}</button>
-      ${NAMES.length < 2 ? '<p class="hint">Pega al menos dos nombres en la lista para girar.</p>' : ''}
-      ${absent.length ? `<p class="absent">No están en clase: ${absent.map(a => `<s>${esc(full(NAMES[a]))}</s>`).join('')} <button class="act" data-reset-absent>Vaciar</button></p>` : ''}</div>
+  else body = `<div class="cols rev"><div id="rl">${rouletteHTML()}</div>
       <div><details class="list" id="namesBox" ${listOpen || NAMES.length < 2 ? 'open' : ''}><summary>${namesLabel()}</summary><label for="names" class="sr">Lista de la clase, una persona por línea</label><textarea id="names" class="names" rows="4">${esc(NAMES.join('\n'))}</textarea><p class="hint" id="namesHint">${namesHint()}</p></details></div></div>`;
   return `<section class="page">${run('Votación anónima · organizador', votos(total) + ' en total')}
-    <div class="tabs" role="tablist">${[['preguntas', 'Preguntas'], ['resultados', 'Resultados'], ['ruleta', 'Ruleta']].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
-    ${panelErr ? `<p class="err" role="alert">${esc(panelErr)}</p>` : ''}${body}
-    <p class="close">Esta pantalla es solo para ti. Quien tenga tu enlace de organizador puede cambiar las preguntas. <a href="#" data-logout>Salir de este navegador</a></p></section>`;
+    <div class="tabs" role="tablist" aria-label="Panel">${TABS.map(([k, l]) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-selected="${tab === k}" aria-controls="tp" tabindex="${tab === k ? 0 : -1}">${l}</button>`).join('')}</div>
+    ${panelErr ? `<p class="err" role="alert">${esc(panelErr)}</p>` : ''}<div id="tp" role="tabpanel" aria-labelledby="t-${tab}">${body}</div>
+    <p class="close">Esta pantalla es solo para ti. Quien tenga tu enlace de organizador puede cambiar las preguntas. <button class="act" data-logout>Salir de este navegador</button></p></section>`;
 }
+const TABS = [['preguntas', 'Preguntas'], ['resultados', 'Resultados'], ['ruleta', 'Ruleta']];
 const saveReasons = {key: 'La clave de organizador no es válida.', q: 'Escribe una pregunta de hasta 300 caracteres.', options: 'Pon entre 2 y 12 opciones, de hasta 120 caracteres cada una.', many: 'Has llegado al máximo de 50 preguntas.', missing: 'Esa pregunta ya no existe.'};
 const parseOpts = s => s.split('\n').map(x => x.trim()).filter(Boolean);
 async function save(id, q, o){
@@ -397,12 +403,24 @@ async function spin(which){
 }
 
 /* ---------- pintar y refrescar ---------- */
+function focusKey(){
+  const a = document.activeElement;
+  if (!a || a === document.body) return null;
+  if (a.id) return '#' + CSS.escape(a.id);
+  const k = [...a.attributes].filter(x => x.name.startsWith('data-')).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('');
+  return k || null;
+}
+function keepFocus(paint){
+  const k = focusKey(); paint();
+  if (k && !document.activeElement?.matches?.(k)){ const el = document.querySelector(k); if (el && !el.disabled) el.focus({preventScroll: true}); }
+}
 function render(){
   const d = $('#desk');
   d.className = 'desk' + (mode === 'voto' ? '' : ' wide');
-  d.innerHTML = mode === 'voto' ? voteHTML() : mode === 'panel' ? panelHTML() : publicHTML();
+  keepFocus(() => { d.innerHTML = mode === 'voto' ? voteHTML() : mode === 'panel' ? panelHTML() : publicHTML(); });
   fit();
 }
+const paintBrowser = () => { const br = $('#browser'); if (br) keepFocus(() => { br.innerHTML = browserHTML(); }); };
 function busyForm(){
   const a = document.activeElement;
   return spinning || editId !== null || (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'));
@@ -410,10 +428,10 @@ function busyForm(){
 async function refresh(){
   if (document.hidden) return;
   if (mode === 'voto'){ if (vState === 'voted' || vState === 'ballot'){ const before = JSON.stringify(qv); await loadQuestion(); if (JSON.stringify(qv) !== before && !busy) render(); } return; }
-  if (mode === 'publico'){ const b = JSON.stringify(list) + listErr; await loadList(); if (JSON.stringify(list) + listErr !== b){ const br = $('#browser'); if (br) br.innerHTML = browserHTML(); } return; }
+  if (mode === 'publico'){ const b = JSON.stringify(list) + listErr; await loadList(); if (JSON.stringify(list) + listErr !== b) paintBrowser(); return; }
   const b = JSON.stringify(aq) + panelErr; await loadAdmin(); if (!adminKey) return;
   if (JSON.stringify(aq) + panelErr === b) return;
-  if (tab === 'resultados'){ const br = $('#browser'); if (br) br.innerHTML = browserHTML(); }
+  if (tab === 'resultados') paintBrowser();
   else if (tab === 'preguntas' && !busyForm()) render();
   else { const r = $('.run span:last-child'); if (r) r.textContent = votos((aq || []).reduce((a, q) => a + tot(q), 0)) + ' en total'; }
 }
@@ -424,22 +442,21 @@ document.addEventListener('click', e => {
   if (t.closest('[data-send]')) return send();
   if (t.closest('[data-retry]')){ vState = 'loading'; render(); loadQuestion().then(render); return; }
   const s = t.closest('[data-sel]');
-  if (s){ sel = +s.dataset.sel; $('#browser').innerHTML = browserHTML();
-    const b = $(`[data-sel="${sel}"]`); b && b.focus({preventScroll: true});
+  if (s){ sel = +s.dataset.sel; paintBrowser();
     if (innerWidth < 880) $('#shown')?.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
     return; }
   const tb = t.closest('[data-tab]'); if (tb){ tab = tb.dataset.tab; editId = null; formMsg = ''; render(); $(`[data-tab="${tab}"]`)?.focus(); return; }
   const ed = t.closest('[data-edit]'); if (ed){ const q = aq.find(x => x.id === +ed.dataset.edit); editId = q.id; edQ = q.q; edO = q.options.join('\n'); formMsg = ''; render(); $('#eq')?.focus(); return; }
-  if (t.closest('[data-cancel-edit]')){ editId = null; formMsg = ''; render(); return; }
-  const se = t.closest('[data-save-edit]'); if (se){ const id = +se.dataset.saveEdit; se.disabled = true; save(id, edQ, edO).then(ok => { if (ok){ editId = null; say('Pregunta guardada.'); } render(); }); return; }
+  if (t.closest('[data-cancel-edit]')){ const id = editId; editId = null; formMsg = ''; render(); $(`[data-edit="${id}"]`)?.focus(); return; }
+  const se = t.closest('[data-save-edit]'); if (se){ const id = +se.dataset.saveEdit; se.disabled = true; save(id, edQ, edO).then(ok => { if (ok){ editId = null; say('Pregunta guardada.'); } render(); if (ok) $(`[data-edit="${id}"]`)?.focus(); }); return; }
   const a = t.closest('[data-act]'); if (a){ act(+a.dataset.id, a.dataset.act); return; }
   const dl = t.closest('[data-dl]'); if (dl){ const k = aq.findIndex(x => x.id === +dl.dataset.dl); downloadQR(link(aq[k].slug), `qr-pregunta-${k + 1}.png`); return; }
   const cp = t.closest('[data-copy]'); if (cp){ const q = aq.find(x => x.id === +cp.dataset.copy);
     navigator.clipboard?.writeText(link(q.slug)).then(() => { copied = q.id; render(); say('Enlace copiado.'); setTimeout(() => { copied = null; render(); }, 1800); }).catch(() => { prompt('Copia el enlace:', link(q.slug)); }); return; }
   if (t.closest('[data-spin]')) return spin();
   const ab = t.closest('[data-absent]'); if (ab && !spinning){ const k = +ab.dataset.absent; if (picks[k] !== null) absent.push(picks[k]); return spin(k); }
-  if (t.closest('[data-reset-absent]')){ absent = []; render(); return; }
-  if (t.closest('[data-logout]')){ e.preventDefault(); store.del('vk'); location.replace(location.pathname); }
+  if (t.closest('[data-reset-absent]')){ absent = []; render(); $('[data-spin]')?.focus(); return; }
+  if (t.closest('[data-logout]')){ store.del('vk'); location.replace(location.pathname); }
 });
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'newq') return;
@@ -453,10 +470,19 @@ document.addEventListener('input', e => {
   if (t.id === 'nq') draftQ = t.value; else if (t.id === 'no') draftO = t.value;
   else if (t.id === 'eq') edQ = t.value; else if (t.id === 'eo') edO = t.value;
   else if (t.id === 'names'){ NAMES = parseNames(t.value); store.set('vn', NAMES.join('\n')); picks = [null, null]; absent = []; fit(); saveNames();
-    $('#namesHint').textContent = namesHint(); const sm = $('#namesBox summary'); if (sm) sm.textContent = namesLabel(); const sp = $('[data-spin]'); if (sp) sp.disabled = pool().length < 2; }
+    $('#namesHint').textContent = namesHint(); const sm = $('#namesBox summary'); if (sm) sm.textContent = namesLabel(); const rl = $('#rl'); if (rl) rl.innerHTML = rouletteHTML(); }
 });
-document.addEventListener('focusout', e => { if (e.target.id === 'names' && tab === 'ruleta') render(); });
 document.addEventListener('toggle', e => { if (e.target.id === 'namesBox'){ listOpen = e.target.open; fit(); } }, true);
+document.addEventListener('keydown', e => {
+  const tb = e.target.closest?.('[role=tab]');
+  if (tb && ['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)){
+    e.preventDefault(); const i = TABS.findIndex(([k]) => k === tab), n = TABS.length;
+    const j = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
+    tab = TABS[j][0]; editId = null; formMsg = ''; render(); $('#t-' + tab)?.focus(); return;
+  }
+  if (editId !== null && e.key === 'Escape'){ const id = editId; editId = null; formMsg = ''; render(); $(`[data-edit="${id}"]`)?.focus(); return; }
+  if (editId !== null && e.key === 'Enter' && e.target.id === 'eq'){ e.preventDefault(); $(`[data-save-edit="${editId}"]`)?.click(); }
+});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 
 (async () => {
