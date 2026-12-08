@@ -151,19 +151,20 @@ textarea{min-height:150px;resize:vertical;line-height:1.55}
 .list summary{cursor:pointer;font-weight:500;font-size:15px;padding:4px 0}
 .list summary::marker{color:var(--accent)}
 .list[open] summary{margin-bottom:10px}
-.new{--h-bg:#e6eef3;--h-ink:#15324a;--h-mut:#3f5b73;--h-line:#6f889c;--h-btn:#15324a;--h-btn-hover:#0d2234;
-  background:var(--h-bg);color:var(--h-ink);padding:22px clamp(18px,3vw,28px) 26px;align-self:start;caret-color:var(--h-ink)}
+.new{--h-bg:var(--sheet);--h-ink:var(--ink);--h-mut:var(--mut);--h-line:var(--line);--h-btn:var(--accent);--h-btn-hover:var(--accent-ink);
+  background:var(--h-bg);color:var(--h-ink);padding:22px clamp(18px,3vw,28px) 26px;align-self:start;caret-color:var(--accent)}
 .new h2{font-size:24px;color:var(--h-ink)}
-.new .hint,.new .olt{color:var(--h-mut)}
+.new .hint{color:var(--h-mut)}
+.new .olt{color:var(--dim)}
 .new label,.new legend{color:var(--h-ink)}
 .new input[type=text]{background:#fff;border-color:var(--h-line);color:var(--ink)}
-.new input::placeholder{color:#6a7f90}
-.new :focus-visible{outline-color:var(--h-ink)}
+.new input::placeholder{color:var(--dim)}
+.new :focus-visible{outline-color:var(--accent)}
 .new .ox{color:var(--h-mut)}
 .new .act{color:var(--h-ink);text-decoration-color:var(--h-line)}
 .new .btn.accent{background:var(--h-btn);border-color:var(--h-btn)}
 @media(hover:hover) and (pointer:fine){.new .btn.accent:not(:disabled):hover{background:var(--h-btn-hover);border-color:var(--h-btn-hover)}}
-.new ::selection{background:var(--h-ink)}
+.new ::selection{background:var(--accent)}
 /* móvil: el bloque va arriba y plegado; se abre con su propio botón */
 .new-toggle{display:none}
 @media(max-width:879px){
