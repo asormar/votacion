@@ -13,7 +13,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
 /* VOICE occasion, quiet and exact: a vote during an architecture presentation
-   IDEA a blueprint drawing sheet: grid paper, frame, title block, axis bubbles
+   IDEA a blueprint drawing sheet: frame, axis bubbles, an overall dimension line carrying the vote total
    PICTURE the result as an elevation: one tower per option, height = votes, level marks, ground poché
    COLOUR prussian blueprint ground, white line ink, pale cyan for the leading tower
    TYPE Jost (Futura lineage) for everything, light for labels, medium for the question
@@ -77,12 +77,7 @@ input[type=text],textarea{width:100%;font:inherit;font-weight:400;font-size:17px
 input::placeholder,textarea::placeholder{color:var(--ink3)}
 textarea{min-height:170px;resize:vertical;line-height:1.6}
 .empty{max-width:52ch;font-size:18px;color:var(--ink2)}
-.block{border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px}
-.block div{padding:10px max(1.4vw,12px);border-right:1px solid var(--ink3)}
-.block div:last-child{border-right:0}
-.block span{display:block;color:var(--ink3);font-size:13px}
-.block b{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-@media(max-width:600px){.block{grid-template-columns:repeat(2,minmax(0,1fr))}.block div:nth-child(2){border-right:0}.block div:nth-child(-n+2){border-bottom:1px solid var(--ink3)}.tabs button{padding:9px 13px}}
+@media(max-width:600px){.tabs button{padding:9px 13px}}
 .tw{transition:transform .9s cubic-bezier(.22,1,.36,1);transform-box:fill-box;transform-origin:50% 100%}
 @media(prefers-reduced-motion:reduce){.tw,.card{transition:none}}
 :fullscreen .sheet{min-height:calc(100vh - 24px)}
@@ -95,12 +90,6 @@ textarea{min-height:170px;resize:vertical;line-height:1.6}
     <h1 id="q">Votación</h1>
     <div class="tabs" id="tabs" role="tablist" hidden></div>
     <div id="main"></div>
-  </div>
-  <div class="block">
-    <div><span>Proyecto</span><b>Votación anónima</b></div>
-    <div><span>Plano</span><b id="bPlano">Papeleta</b></div>
-    <div><span>Fecha</span><b id="bDate"></b></div>
-    <div><span>Votos</span><b id="bVotes">—</b></div>
   </div>
 </div>
 <script>
@@ -116,7 +105,6 @@ let owner = false, adminKey = null, token = store.get('vt');
 if (!token){ token = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)); store.set('vt', token); }
 let cfg = null, voted = false, pick = null, busy = false, loaded = false;
 let tab = 'resultados', prevH = {}, figObs = null, msg = '', err = '', lastSig = '';
-$('#bDate').textContent = new Date().toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric'}).replace(/\//g, '.');
 
 async function rpc(fn, body){
   const r = await fetch(API + fn, {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
@@ -128,7 +116,7 @@ const total = () => counts().reduce((a, b) => a + b, 0);
 function drawElevation(){
   const s = $('#elev'); if (!s || !cfg) return;
   const n = counts(), k = n.length, W = s.clientWidth, H = s.clientHeight;
-  const ml = W < 520 ? 44 : 62, mr = 12, mt = 34, mb = 58;
+  const ml = W < 520 ? 44 : 62, mr = 12, mt = 78, mb = 58;
   const gw = W - ml - mr, gh = H - mt - mb, base = mt + gh;
   const max = Math.max(...n, 0), top = Math.max(4, Math.ceil(max * 1.15 / 2) * 2);
   const step = top <= 8 ? 2 : top <= 20 ? 5 : top <= 60 ? 10 : 20;
@@ -159,6 +147,9 @@ function drawElevation(){
     o += `<circle cx="${cx}" cy="${base + 34}" r="15" fill="#123b70" stroke="#fff" stroke-width="1.5"/><text x="${cx}" y="${base + 39}" text-anchor="middle" font-size="14" font-weight="500" fill="#fff">${L(i)}</text>`;
   });
   o += `<rect x="${ml - 6}" y="${base}" width="${gw + mr + 6}" height="12" fill="url(#poche)"/><line x1="${ml - 6}" x2="${W}" y1="${base}" y2="${base}" stroke="#fff" stroke-width="2.5"/>`;
+  const tot = n.reduce((a, b) => a + b, 0), cy = 30, x2 = W - mr;
+  o += `<g stroke="#fff" stroke-width="1.2"><line x1="${ml}" x2="${x2}" y1="${cy}" y2="${cy}"/><line x1="${ml}" x2="${ml}" y1="${cy - 8}" y2="${cy + 14}"/><line x1="${x2}" x2="${x2}" y1="${cy - 8}" y2="${cy + 14}"/><path d="M${ml - 6} ${cy + 6}l12 -12M${x2 - 6} ${cy + 6}l12 -12" stroke-width="2"/></g>
+    <text x="${(ml + x2) / 2}" y="${cy - 10}" text-anchor="middle" fill="#fff" style="font-variant-numeric:tabular-nums"><tspan font-size="${W < 520 ? 26 : 34}" font-weight="500">${tot}</tspan><tspan font-size="${W < 520 ? 15 : 18}" font-weight="300" dx="8">${tot === 1 ? 'voto' : 'votos'}</tspan></text>`;
   s.innerHTML = o;
   prevH = newH;
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) requestAnimationFrame(() => requestAnimationFrame(() => s.querySelectorAll('.tw').forEach(g => g.style.transform = 'scaleY(1)')));
@@ -195,17 +186,14 @@ function editHTML(){
 }
 function render(){
   if (!loaded) return;
-  const t = cfg ? total() : 0;
-  $('#bVotes').textContent = cfg ? String(t) : '—';
   $('#q').textContent = cfg ? cfg.q : (owner ? 'Prepara la votación' : 'Votación');
-  $('#status').innerHTML = cfg ? `<span class="dot${cfg.open ? '' : ' off'}"></span>${cfg.open ? 'Abierta' : 'Cerrada'}, ${t === 1 ? '1 voto' : t + ' votos'}` : 'Sin pregunta todavía';
+  $('#status').innerHTML = cfg ? `<span class="dot${cfg.open ? '' : ' off'}"></span>${cfg.open ? 'Votación abierta' : 'Votación cerrada'}` : 'Sin pregunta todavía';
   if (owner){
     if (!cfg) tab = 'editar';
     const tabs = [['resultados', 'Resultados'], ['votar', 'Votar'], ['editar', 'Editar']].filter(([k]) => cfg || k === 'editar');
     $('#tabs').hidden = false;
     $('#tabs').innerHTML = tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('');
   }
-  $('#bPlano').textContent = owner && tab === 'editar' ? 'Programa' : (voted || !cfg?.open || (owner && tab === 'resultados')) ? 'Alzado de resultados' : 'Papeleta';
   const ae = document.activeElement?.id;
   if (owner && tab === 'editar' && (ae === 'fq' || ae === 'fo')) return;
   let html;
