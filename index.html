@@ -102,7 +102,6 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .qcard .os span+span::before{content:"· ";color:var(--line)}
 .qr{display:grid;grid-template-columns:128px 1fr;gap:18px;align-items:center;margin-top:16px}
 .qr svg{width:128px;height:128px;display:block;border:1px solid var(--hair)}
-.qr .link{font-size:13px;color:var(--mut);overflow-wrap:anywhere;margin-bottom:10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .acts{margin-top:16px}
 .pill{font-size:13px;min-height:32px;padding:0 12px;border:1px solid var(--edge);background:none;cursor:pointer;border-radius:16px;white-space:nowrap}
@@ -303,7 +302,7 @@ function qcardHTML(q, k){
   const url = link(q.slug);
   return `<article class="qcard"><div class="top"><span>Pregunta ${k + 1} · ${votos(t)}</span><button class="pill${q.open ? ' on' : ''}" data-act="${q.open ? 'close' : 'open'}" data-id="${q.id}" aria-label="${q.open ? 'Abierta. Pulsa para cerrarla' : 'Cerrada. Pulsa para abrirla'}">${q.open ? 'Abierta' : 'Cerrada'}</button></div>
     <h2>${esc(q.q)}</h2><p class="os">${q.options.map((o, j) => `<span>${L(j)} ${esc(o)}</span>`).join(' ')}</p>
-    <div class="qr">${qrSVG(url)}<div><p class="link">${esc(url.replace('https://', ''))}</p>
+    <div class="qr">${qrSVG(url)}<div>
       <div class="row"><button class="btn sm" data-dl="${q.id}">Descargar QR</button><button class="btn sm line" data-copy="${q.id}">${copied === q.id ? 'Copiado' : 'Copiar enlace'}</button></div></div></div>
     <div class="row acts"><button class="pill" data-edit="${q.id}">Editar</button>
       <button class="pill" data-act="reset" data-id="${q.id}" ${t ? '' : 'disabled'}>${armed === 'reset' + q.id ? 'Pulsa otra vez para poner a cero' : 'Poner a cero'}</button>
