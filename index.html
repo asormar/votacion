@@ -77,17 +77,9 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .ix.win .ix-h{font-weight:500}
 .ix.win .ix-h b{color:var(--accent)}
 /* barra: línea de base fina y relleno de tinta; la que va por delante, en verde */
-.bar{position:relative;height:10px;margin-top:8px;background:linear-gradient(var(--hair),var(--hair)) left bottom/100% 1px no-repeat}
-.bar span{position:absolute;inset:0;background:var(--dim);transform-origin:left;transition:transform .8s var(--out)}
-.ix.win .bar span{background:var(--accent)}
-/* escala gráfica, como la de un plano */
-.scale{display:grid;grid-template-columns:repeat(4,1fr);height:6px;margin-top:16px;border:1px solid var(--ink)}
-.scale i:nth-child(odd){background:var(--ink)}
-.scale-l{position:relative;height:16px;font-size:12px;color:var(--mut);margin-top:5px;font-variant-numeric:tabular-nums}
-.scale-l span{position:absolute;top:0}
-.scale-l span:nth-child(1){left:0}
-.scale-l span:nth-child(2){left:50%;transform:translateX(-50%)}
-.scale-l span:nth-child(3){right:0}
+.meter{position:relative;height:10px;margin-top:8px;background:linear-gradient(var(--hair),var(--hair)) left bottom/100% 1px no-repeat}
+.meter span{position:absolute;inset:0;background:var(--dim);transform-origin:left;transition:transform .8s var(--out)}
+.ix.win .meter span{background:var(--accent)}
 .tot{color:var(--mut);font-size:13px;margin-top:10px}
 
 /* selector de preguntas (índice de la monografía) */
@@ -127,12 +119,16 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .qrbox .sharp{position:absolute;inset:0;clip-path:inset(0 0 100% 0)}
 .qrbox.on .sharp{clip-path:inset(0)}
 .qrbox .scan{position:absolute;left:-2px;right:-2px;top:0;height:2px;background:var(--accent);opacity:0;pointer-events:none}
-/* descubrir: una pasada de arriba abajo, como el carro de un plóter, deja el código nítido */
+.qrbox.on .soft{opacity:0;filter:blur(10px)}
+/* descubrir: una pasada de arriba abajo, como el carro de un plóter; esconder: la misma pasada de vuelta */
 .qrbox.play .sharp{transition:clip-path .9s cubic-bezier(.77,0,.175,1)}
-.qrbox.play .soft{transition:opacity .9s ease-out,filter .9s ease-out;opacity:0;filter:blur(10px)}
-.qrbox.play .scan{animation:scan .9s cubic-bezier(.77,0,.175,1) forwards}
+.qrbox.play .soft{transition:opacity .9s ease-out,filter .9s ease-out}
+.qrbox.play.on .scan{animation:scan .9s cubic-bezier(.77,0,.175,1) forwards}
+.qrbox.play:not(.on) .scan{animation:scanup .7s cubic-bezier(.77,0,.175,1) forwards}
+.qrbox.play:not(.on) .sharp{transition-duration:.7s}
 @keyframes scan{0%{opacity:1;transform:translateY(0)}88%{opacity:1}100%{opacity:0;transform:translateY(126px)}}
-@media(prefers-reduced-motion:reduce){.qrbox.play .scan{animation:none}.qrbox.play .sharp{clip-path:inset(0)}}
+@keyframes scanup{0%{opacity:1;transform:translateY(126px)}88%{opacity:1}100%{opacity:0;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.qrbox.play .scan{animation:none!important}}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .acts{margin-top:12px;gap:4px 22px}
 label{display:block;font-weight:500;font-size:15px;margin:16px 0 6px}
@@ -223,7 +219,7 @@ const pct = (q, k) => { const t = tot(q); return t ? Math.round(counts(q)[k] * 1
 
 const prevW = {};
 function growBars(){
-  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.bar span[data-w]').forEach(el => { el.style.transform = `scaleX(${el.dataset.w})`; prevW[el.dataset.k] = +el.dataset.w; })));
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.meter span[data-w]').forEach(el => { el.style.transform = `scaleX(${el.dataset.w})`; prevW[el.dataset.k] = +el.dataset.w; })));
 }
 function resultsHTML(q, head){
   const c = counts(q), t = tot(q), ord = q.options.map((_, k) => k).sort((a, b) => c[b] - c[a] || a - b), max = c[ord[0]];
@@ -234,8 +230,8 @@ function resultsHTML(q, head){
     : winners.length > 1 ? `<p class="lead">${q.open ? 'Van empatadas' : 'Quedaron empatadas'} ${and(names)}, con el ${p} % cada una.</p>`
     : `<p class="lead">${q.open ? 'Va por delante' : 'Ganó'} ${names[0]}, con el ${p} % de los votos.</p>`;
   const rows = ord.map(k => { const w = t ? c[k] / t : 0, key = q.id + ':' + k, from = prevW[key] ?? 0;
-    return `<div class="ix${t && c[k] === max ? ' win' : ''}"><div class="ix-h"><span>${esc(q.options[k])}</span><span class="n">${votos(c[k])}</span><b>${pct(q, k)} %</b></div><div class="bar" aria-hidden="true"><span data-k="${key}" data-w="${w.toFixed(4)}" style="transform:scaleX(${from})"></span></div></div>`; }).join('');
-  return `<div class="res">${head || `<h3>${esc(q.q)}</h3>`}${big}<div>${rows}</div><div class="scale" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scale-l" aria-hidden="true"><span>0</span><span>50</span><span>100 %</span></div><p class="tot">${q.open ? votos(t) + ' hasta ahora. Se actualiza solo.' : votos(t) + '. Votación cerrada.'}</p></div>`;
+    return `<div class="ix${t && c[k] === max ? ' win' : ''}"><div class="ix-h"><span>${esc(q.options[k])}</span><span class="n">${votos(c[k])}</span><b>${pct(q, k)} %</b></div><div class="meter" aria-hidden="true"><span data-k="${key}" data-w="${w.toFixed(4)}" style="transform:scaleX(${from})"></span></div></div>`; }).join('');
+  return `<div class="res">${head || `<h3>${esc(q.q)}</h3>`}${big}<div>${rows}</div><p class="tot">${q.open ? votos(t) + ' hasta ahora. Se actualiza solo.' : votos(t) + '. Votación cerrada.'}</p></div>`;
 }
 
 /* ---------- índice de preguntas + resultados (página principal y panel) ---------- */
@@ -331,13 +327,6 @@ function qrSVG(text){
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
   return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges" role="img" aria-label="Código QR de la pregunta"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#141414"/></svg>`;
 }
-function downloadQR(text, name){
-  const q = qrcode(0, 'H'); q.addData(text); q.make();
-  const n = q.getModuleCount(), m = 4, s = Math.ceil(1600 / (n + 2 * m)), cv = document.createElement('canvas'), x = cv.getContext('2d');
-  cv.width = cv.height = (n + 2 * m) * s; x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#141414';
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + m) * s, (r + m) * s, s, s);
-  cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }, 'image/png');
-}
 const xIcon = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg>';
 const plusIcon = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg>';
 const optArr = w => w === 'no' ? draftO : edO;
@@ -365,7 +354,7 @@ function qcardHTML(q, k){
   return `<article class="qcard"><h2><span class="num">${k + 1}</span><span>${esc(q.q)}</span></h2><p class="os">${q.options.map((o, j) => `<span><i>${L(j)}</i>${esc(o)}</span>`).join(' ')}</p>
     <div class="qr"><div class="qrbox${revealed.has(q.id) ? ' on' : ''}" id="qrb-${q.id}"><div class="soft" aria-hidden="true">${qrSVG(url)}</div><div class="sharp"${revealed.has(q.id) ? '' : ' aria-hidden="true"'}>${qrSVG(url)}</div><i class="scan"></i></div><div>
       <p class="meta${q.open ? ' open' : ''}"><b>${q.open ? 'Abierta' : 'Cerrada'}</b> · ${votos(t)}</p>
-      <div class="row" style="margin-top:10px">${revealed.has(q.id) ? `<button class="btn sm line" data-dl="${q.id}">Descargar en PNG</button>` : `<button class="btn sm" data-reveal="${q.id}">Descubrir QR</button>`}<button class="btn sm line" data-copy="${q.id}">${copied === q.id ? 'Copiado' : 'Copiar enlace'}</button></div></div></div>
+      <div class="row" style="margin-top:10px">${revealed.has(q.id) ? `<button class="btn sm line" data-hide="${q.id}">Volver a esconder</button>` : `<button class="btn sm" data-reveal="${q.id}">Descubrir QR</button>`}<button class="btn sm line" data-copy="${q.id}">${copied === q.id ? 'Copiado' : 'Copiar enlace'}</button></div></div></div>
     <div class="row acts"><button class="act" data-act="${q.open ? 'close' : 'open'}" data-id="${q.id}">${q.open ? 'Cerrar la votación' : 'Abrir la votación'}</button><button class="act" data-edit="${q.id}">Editar</button>
       <button class="act del" data-act="delete" data-id="${q.id}">${armed === 'delete' + q.id ? 'Pulsa otra vez para borrarla' : 'Borrar'}</button></div></article>`;
 }
@@ -510,8 +499,11 @@ document.addEventListener('click', e => {
   const rv = t.closest('[data-reveal]');
   if (rv){ const id = +rv.dataset.reveal, box = $('#qrb-' + id); revealed.add(id);
     box.classList.add('play'); box.offsetWidth; box.classList.add('on'); box.querySelector('.sharp').removeAttribute('aria-hidden');
-    rv.outerHTML = `<button class="btn sm line" data-dl="${id}">Descargar en PNG</button>`; $(`[data-dl="${id}"]`)?.focus(); say('Código QR descubierto.'); return; }
-  const dl = t.closest('[data-dl]'); if (dl){ const k = aq.findIndex(x => x.id === +dl.dataset.dl); downloadQR(link(aq[k].slug), `qr-pregunta-${k + 1}.png`); return; }
+    rv.outerHTML = `<button class="btn sm line" data-hide="${id}">Volver a esconder</button>`; $(`[data-hide="${id}"]`)?.focus(); say('Código QR descubierto.'); return; }
+  const hd = t.closest('[data-hide]');
+  if (hd){ const id = +hd.dataset.hide, box = $('#qrb-' + id); revealed.delete(id);
+    box.classList.remove('play'); box.offsetWidth; box.classList.add('play'); box.classList.remove('on'); box.querySelector('.sharp').setAttribute('aria-hidden', 'true');
+    hd.outerHTML = `<button class="btn sm" data-reveal="${id}">Descubrir QR</button>`; $(`[data-reveal="${id}"]`)?.focus(); say('Código QR escondido.'); return; }
   const cp = t.closest('[data-copy]'); if (cp){ const q = aq.find(x => x.id === +cp.dataset.copy);
     navigator.clipboard?.writeText(link(q.slug)).then(() => { copied = q.id; render(); say('Enlace copiado.'); setTimeout(() => { copied = null; render(); }, 1800); }).catch(() => { prompt('Copia el enlace:', link(q.slug)); }); return; }
   if (t.closest('[data-spin]')) return spin();
