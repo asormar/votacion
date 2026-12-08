@@ -61,7 +61,6 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .act{min-height:44px;padding:0;border:0;background:none;font-size:15px;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:1px;transition:text-decoration-color .2s,transform .16s var(--out);white-space:nowrap}
 .act:disabled{color:var(--dim);text-decoration:none;cursor:default}
 .act.del{color:var(--err)}
-.close .act{min-height:0;font-size:inherit;color:var(--mut)}
 @media(hover:hover) and (pointer:fine){.act:not(:disabled):hover{text-decoration-color:currentColor}}
 .close{margin-top:auto;padding-top:40px;font-size:13px;color:var(--mut)}
 
@@ -94,7 +93,9 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .shown h2{margin-bottom:12px}
 
 /* panel */
-.tabs{display:flex;flex-wrap:wrap;gap:0 24px;border-bottom:1px solid var(--hair);margin:26px 0 0}
+.bar{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 20px;flex-wrap:wrap;border-bottom:1px solid var(--hair)}
+.bar .total{font-size:13px;color:var(--mut);padding-bottom:14px;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:0 24px}
 .tabs button{border:0;background:none;padding:10px 0 12px;font-size:16px;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
 @media(hover:hover) and (pointer:fine){.tabs button:hover{color:var(--ink)}}
@@ -309,7 +310,6 @@ function qcardHTML(q, k){
       <p class="meta${q.open ? ' open' : ''}"><b>${q.open ? 'Abierta' : 'Cerrada'}</b> · ${votos(t)}</p>
       <div class="row" style="margin-top:10px"><button class="btn sm" data-dl="${q.id}">Descargar QR</button><button class="btn sm line" data-copy="${q.id}">${copied === q.id ? 'Copiado' : 'Copiar enlace'}</button></div></div></div>
     <div class="row acts"><button class="act" data-act="${q.open ? 'close' : 'open'}" data-id="${q.id}">${q.open ? 'Cerrar la votación' : 'Abrir la votación'}</button><button class="act" data-edit="${q.id}">Editar</button>
-      <button class="act" data-act="reset" data-id="${q.id}" ${t ? '' : 'disabled'}>${armed === 'reset' + q.id ? 'Pulsa otra vez para poner a cero' : 'Poner a cero'}</button>
       <button class="act del" data-act="delete" data-id="${q.id}">${armed === 'delete' + q.id ? 'Pulsa otra vez para borrarla' : 'Borrar'}</button></div></article>`;
 }
 function reelHTML(k){
@@ -341,7 +341,7 @@ function rouletteHTML(){
       ${absent.length ? `<p class="absent">No están en clase: ${absent.map(a => `<s>${esc(full(NAMES[a]))}</s>`).join('')} <button class="act" data-reset-absent>Vaciar</button></p>` : ''}`;
 }
 function panelHTML(){
-  if (!aq && !panelErr) return `<section class="page">${run('Votación anónima · organizador', '')}<p class="sub" style="margin-top:40px">Cargando…</p></section>`;
+  if (!aq && !panelErr) return `<section class="page"><div class="bar"><span class="total">&nbsp;</span></div><p class="sub" style="margin-top:40px">Cargando…</p></section>`;
   if (!tab) tab = aq && aq.length ? 'resultados' : 'preguntas';
   const total = (aq || []).reduce((a, q) => a + tot(q), 0);
   let body;
@@ -354,10 +354,8 @@ function panelHTML(){
   else if (tab === 'resultados') body = `<div id="browser">${browserHTML()}</div>`;
   else body = `<div class="cols rev"><div id="rl">${rouletteHTML()}</div>
       <div><details class="list" id="namesBox" ${listOpen || NAMES.length < 2 ? 'open' : ''}><summary>${namesLabel()}</summary><label for="names" class="sr">Lista de la clase, una persona por línea</label><textarea id="names" class="names" rows="4">${esc(NAMES.join('\n'))}</textarea><p class="hint" id="namesHint">${namesHint()}</p></details></div></div>`;
-  return `<section class="page">${run('Votación anónima · organizador', votos(total) + ' en total')}
-    <div class="tabs" role="tablist" aria-label="Panel">${TABS.map(([k, l]) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-selected="${tab === k}" aria-controls="tp" tabindex="${tab === k ? 0 : -1}">${l}</button>`).join('')}</div>
-    ${panelErr ? `<p class="err" role="alert">${esc(panelErr)}</p>` : ''}<div id="tp" role="tabpanel" aria-labelledby="t-${tab}">${body}</div>
-    <p class="close">Esta pantalla es solo para ti. Quien tenga tu enlace de organizador puede cambiar las preguntas. <button class="act" data-logout>Salir de este navegador</button></p></section>`;
+  return `<section class="page"><div class="bar"><div class="tabs" role="tablist" aria-label="Panel del organizador">${TABS.map(([k, l]) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-selected="${tab === k}" aria-controls="tp" tabindex="${tab === k ? 0 : -1}">${l}</button>`).join('')}</div><span class="total" id="total">${votos(total)}</span></div>
+    ${panelErr ? `<p class="err" role="alert">${esc(panelErr)}</p>` : ''}<div id="tp" role="tabpanel" aria-labelledby="t-${tab}">${body}</div></section>`;
 }
 const TABS = [['preguntas', 'Preguntas'], ['resultados', 'Resultados'], ['ruleta', 'Ruleta']];
 const saveReasons = {key: 'La clave de organizador no es válida.', q: 'Escribe una pregunta de hasta 300 caracteres.', options: 'Pon entre 2 y 12 opciones, de hasta 120 caracteres cada una.', many: 'Has llegado al máximo de 50 preguntas.', missing: 'Esa pregunta ya no existe.'};
@@ -371,13 +369,13 @@ async function save(id, q, o){
   } catch { formMsg = 'No se ha podido guardar. Comprueba la conexión.'; return false; }
 }
 async function act(id, a){
-  if ((a === 'delete' || a === 'reset') && armed !== a + id){
+  if (a === 'delete' && armed !== a + id){
     armed = a + id; clearTimeout(armTimer); armTimer = setTimeout(() => { armed = null; render(); }, 4000); render(); return;
   }
   armed = null;
   try { const r = await rpc('admin_action', {p_key: adminKey, p_id: id, p_action: a}); if (!r.ok) panelErr = saveReasons[r.reason] || 'No se ha podido hacer.'; await loadAdmin(); }
   catch { panelErr = 'No se ha podido hacer. Comprueba la conexión.'; }
-  render(); say({open: 'Pregunta abierta.', close: 'Pregunta cerrada.', reset: 'Recuento a cero.', delete: 'Pregunta borrada.'}[a]);
+  render(); say({open: 'Pregunta abierta.', close: 'Pregunta cerrada.', delete: 'Pregunta borrada.'}[a]);
 }
 
 /* ruleta */
@@ -433,7 +431,7 @@ async function refresh(){
   if (JSON.stringify(aq) + panelErr === b) return;
   if (tab === 'resultados') paintBrowser();
   else if (tab === 'preguntas' && !busyForm()) render();
-  else { const r = $('.run span:last-child'); if (r) r.textContent = votos((aq || []).reduce((a, q) => a + tot(q), 0)) + ' en total'; }
+  else { const r = $('#total'); if (r) r.textContent = votos((aq || []).reduce((a, q) => a + tot(q), 0)); }
 }
 
 document.addEventListener('click', e => {
@@ -456,7 +454,6 @@ document.addEventListener('click', e => {
   if (t.closest('[data-spin]')) return spin();
   const ab = t.closest('[data-absent]'); if (ab && !spinning){ const k = +ab.dataset.absent; if (picks[k] !== null) absent.push(picks[k]); return spin(k); }
   if (t.closest('[data-reset-absent]')){ absent = []; render(); $('[data-spin]')?.focus(); return; }
-  if (t.closest('[data-logout]')){ store.del('vk'); location.replace(location.pathname); }
 });
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'newq') return;
