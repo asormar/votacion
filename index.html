@@ -117,19 +117,14 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .qrbox.on{border-color:var(--hair);background:#fff}
 .qrbox svg{width:126px;height:126px;display:block}
 .qrbox .soft{filter:blur(5px);transform:scale(1.08);opacity:.75;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(transparent,#000 24%,#000 76%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-composite:intersect}
-.qrbox .sharp{position:absolute;inset:0;clip-path:inset(0 0 100% 0)}
-.qrbox.on .sharp{clip-path:inset(0)}
-.qrbox .scan{position:absolute;left:-2px;right:-2px;top:0;height:2px;background:var(--accent);opacity:0;pointer-events:none}
+.qrbox .sharp{position:absolute;inset:0}
 .qrbox.on .soft{opacity:0;filter:blur(10px)}
-/* descubrir: una pasada de arriba abajo, como el carro de un plóter; esconder: la misma pasada de vuelta */
-.qrbox.play .sharp{transition:clip-path .9s cubic-bezier(.77,0,.175,1)}
-.qrbox.play .soft{transition:opacity .9s ease-out,filter .9s ease-out}
-.qrbox.play.on .scan{animation:scan .9s cubic-bezier(.77,0,.175,1) forwards}
-.qrbox.play:not(.on) .scan{animation:scanup .7s cubic-bezier(.77,0,.175,1) forwards}
-.qrbox.play:not(.on) .sharp{transition-duration:.7s}
-@keyframes scan{0%{opacity:1;transform:translateY(0)}88%{opacity:1}100%{opacity:0;transform:translateY(126px)}}
-@keyframes scanup{0%{opacity:1;transform:translateY(126px)}88%{opacity:1}100%{opacity:0;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.qrbox.play .scan{animation:none!important}}
+/* descubrir: los módulos del código se posan uno a uno, del centro hacia fuera, como puntos de tinta; esconder: al revés y más rápido */
+.qrbox .m{opacity:0;transform:scale(.2);transform-box:fill-box;transform-origin:center}
+.qrbox.on .m{opacity:1;transform:none}
+.qrbox.play .soft{transition:opacity .7s ease-out,filter .7s ease-out}
+.qrbox.play.on .m{transition:opacity .22s ease-out,transform .34s var(--out);transition-delay:var(--d)}
+.qrbox.play:not(.on) .m{transition:opacity .16s ease-in,transform .2s ease-in;transition-delay:var(--r)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .acts{margin-top:12px;gap:4px 22px}
 label{display:block;font-weight:500;font-size:15px;margin:16px 0 6px}
@@ -348,6 +343,15 @@ async function loadAdmin(){
     if (!namesFromServer){ namesFromServer = true; if (parseNames(r.names).length){ NAMES = parseNames(r.names); store.set('vn', NAMES.join('\n')); } }
   } catch { panelErr = 'Sin conexión. Sigo intentándolo cada pocos segundos.'; }
 }
+function qrDots(text){
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 2, c = (n - 1) / 2, far = Math.hypot(c, c); let o = '';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)){
+    const d = Math.hypot(r - c, k - c) / far, j = ((r * 31 + k * 17) % 13) / 13;
+    o += `<rect class="m" x="${k + m}" y="${r + m}" width="1.08" height="1.08" style="--d:${Math.round(d * 560 + j * 90)}ms;--r:${Math.round((1 - d) * 260 + j * 50)}ms"/>`;
+  }
+  return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" role="img" aria-label="Código QR de la pregunta"><g fill="#141414">${o}</g></svg>`;
+}
 function qrSVG(text){
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   const n = q.getModuleCount(), m = 2; let d = '';
@@ -379,7 +383,7 @@ function qcardHTML(q, k){
     <div class="row acts"><button class="btn sm" data-save-edit="${q.id}">Guardar</button><button class="btn sm line" data-cancel-edit>Cancelar</button></div></article>`;
   const url = link(q.slug);
   return `<article class="qcard"><h2><span class="num">${k + 1}</span><span>${esc(q.q)}</span></h2><p class="os">${q.options.map((o, j) => `<span><i>${L(j)}</i>${esc(o)}</span>`).join(' ')}</p>
-    <div class="qr"><div class="qrbox${revealed.has(q.id) ? ' on' : ''}" id="qrb-${q.id}"><div class="soft" aria-hidden="true">${qrSVG(url)}</div><div class="sharp"${revealed.has(q.id) ? '' : ' aria-hidden="true"'}>${qrSVG(url)}</div><i class="scan"></i></div><div>
+    <div class="qr"><div class="qrbox${revealed.has(q.id) ? ' on' : ''}" id="qrb-${q.id}"><div class="soft" aria-hidden="true">${qrSVG(url)}</div><div class="sharp"${revealed.has(q.id) ? '' : ' aria-hidden="true"'}>${qrDots(url)}</div></div><div>
       <p class="meta${q.open ? ' open' : ''}"><b>${q.open ? 'Abierta' : 'Cerrada'}</b> · ${votos(t)}</p>
       <div class="row" style="margin-top:10px">${revealed.has(q.id) ? `<button class="btn sm line" data-hide="${q.id}">Volver a esconder</button>` : `<button class="btn sm" data-reveal="${q.id}">Descubrir QR</button>`}<button class="btn sm line" data-copy="${q.id}">${copied === q.id ? 'Copiado' : 'Copiar enlace'}</button></div></div></div>
     <div class="row acts"><button class="act" data-act="${q.open ? 'close' : 'open'}" data-id="${q.id}">${q.open ? 'Cerrar la votación' : 'Abrir la votación'}</button><button class="act" data-edit="${q.id}">Editar</button>
