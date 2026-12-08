@@ -11,7 +11,7 @@
 /* Monografía sobre papel vegetal: una página de libro sobre la mesa, hojas debajo que se ven al votar,
    tinta verde para lo elegido (círculo a lápiz) e índice con aguadas para los resultados. */
 :root{--table:#edefe9;--page:#fff;--ink:#141414;--mut:#666863;--dim:#72746f;--hair:#e3e4e0;--line:#b9bab6;--edge:rgba(20,20,20,.14);
-  --accent:#2e6b4f;--accent-ink:#245a41;--wash:#2e6b4f;--err:#a3392a;--sheet:#fafaf8;
+  --accent:#2e6b4f;--accent-ink:#245a41;--err:#a3392a;--sheet:#fafaf8;
   --sans:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;--serif:Newsreader,Georgia,serif;--out:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;margin:0}
 html{background:var(--table);scrollbar-color:#b9bab6 var(--table)}
@@ -70,13 +70,24 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .lead{font:400 clamp(24px,5.6vw,30px)/1.25 var(--serif);letter-spacing:-.01em;margin:0 0 18px;max-width:30ch;text-wrap:pretty}
 .lead em{font-style:normal;color:var(--accent)}
 .lead.none{color:var(--mut)}
-.ix{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:8px;padding:10px 8px;border-bottom:1px solid var(--hair);font-size:18px;line-height:1.3;isolation:isolate}
-.ix:first-of-type{border-top:1px solid var(--ink)}
-.ix::before{content:"";position:absolute;inset:0;background:var(--wash);opacity:var(--d);z-index:-1}
-.ix i{border-bottom:1.5px dotted var(--line);transform:translateY(-5px);min-width:12px}
-.ix b{font-weight:400;font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
-.ix small{color:var(--mut);font-size:13px;margin-left:8px;font-variant-numeric:tabular-nums}
-.ix.win{font-weight:500}
+.ix{padding:10px 0 12px}
+.ix-h{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;gap:14px;font-size:18px;line-height:1.3}
+.ix-h .n{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ix-h b{font-weight:400;font-variant-numeric:tabular-nums;min-width:4.4ch;text-align:right}
+.ix.win .ix-h{font-weight:500}
+.ix.win .ix-h b{color:var(--accent)}
+/* barra: línea de base fina y relleno de tinta; la que va por delante, en verde */
+.bar{position:relative;height:10px;margin-top:8px;background:linear-gradient(var(--hair),var(--hair)) left bottom/100% 1px no-repeat}
+.bar span{position:absolute;inset:0;background:var(--dim);transform-origin:left;transition:transform .8s var(--out)}
+.ix.win .bar span{background:var(--accent)}
+/* escala gráfica, como la de un plano */
+.scale{display:grid;grid-template-columns:repeat(4,1fr);height:6px;margin-top:16px;border:1px solid var(--ink)}
+.scale i:nth-child(odd){background:var(--ink)}
+.scale-l{position:relative;height:16px;font-size:12px;color:var(--mut);margin-top:5px;font-variant-numeric:tabular-nums}
+.scale-l span{position:absolute;top:0}
+.scale-l span:nth-child(1){left:0}
+.scale-l span:nth-child(2){left:50%;transform:translateX(-50%)}
+.scale-l span:nth-child(3){right:0}
 .tot{color:var(--mut);font-size:13px;margin-top:10px}
 
 /* selector de preguntas (índice de la monografía) */
@@ -110,7 +121,18 @@ h3{font-weight:500;font-size:15px;line-height:1.35}
 .qcard .os span{display:inline-block;max-width:100%;margin-right:16px}
 .qcard .os i{font-style:normal;color:var(--dim);margin-right:5px}
 .qr{display:grid;grid-template-columns:128px 1fr;gap:18px;align-items:center;margin-top:16px}
-.qr svg{width:128px;height:128px;display:block;border:1px solid var(--hair)}
+.qrbox{position:relative;width:128px;height:128px;overflow:hidden;border:1px solid var(--hair);background:#fff}
+.qrbox svg{width:126px;height:126px;display:block}
+.qrbox .soft{filter:blur(5px);transform:scale(1.08);opacity:.75}
+.qrbox .sharp{position:absolute;inset:0;clip-path:inset(0 0 100% 0)}
+.qrbox.on .sharp{clip-path:inset(0)}
+.qrbox .scan{position:absolute;left:-2px;right:-2px;top:0;height:2px;background:var(--accent);opacity:0;pointer-events:none}
+/* descubrir: una pasada de arriba abajo, como el carro de un plóter, deja el código nítido */
+.qrbox.play .sharp{transition:clip-path .9s cubic-bezier(.77,0,.175,1)}
+.qrbox.play .soft{transition:opacity .9s ease-out,filter .9s ease-out;opacity:0;filter:blur(10px)}
+.qrbox.play .scan{animation:scan .9s cubic-bezier(.77,0,.175,1) forwards}
+@keyframes scan{0%{opacity:1;transform:translateY(0)}88%{opacity:1}100%{opacity:0;transform:translateY(126px)}}
+@media(prefers-reduced-motion:reduce){.qrbox.play .scan{animation:none}.qrbox.play .sharp{clip-path:inset(0)}}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .acts{margin-top:12px;gap:4px 22px}
 label{display:block;font-weight:500;font-size:15px;margin:16px 0 6px}
@@ -199,6 +221,10 @@ const counts = q => q.options.map((_, i) => Number(q.counts?.[i]) || 0);
 const tot = q => counts(q).reduce((a, b) => a + b, 0);
 const pct = (q, k) => { const t = tot(q); return t ? Math.round(counts(q)[k] * 100 / t) : 0; };
 
+const prevW = {};
+function growBars(){
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.bar span[data-w]').forEach(el => { el.style.transform = `scaleX(${el.dataset.w})`; prevW[el.dataset.k] = +el.dataset.w; })));
+}
 function resultsHTML(q, head){
   const c = counts(q), t = tot(q), ord = q.options.map((_, k) => k).sort((a, b) => c[b] - c[a] || a - b), max = c[ord[0]];
   const winners = t ? ord.filter(k => c[k] === max) : [];
@@ -207,8 +233,9 @@ function resultsHTML(q, head){
   const big = !t ? `<p class="lead none">${q.open ? 'Aún no ha votado nadie.' : 'Nadie votó esta pregunta.'}</p>`
     : winners.length > 1 ? `<p class="lead">${q.open ? 'Van empatadas' : 'Quedaron empatadas'} ${and(names)}, con el ${p} % cada una.</p>`
     : `<p class="lead">${q.open ? 'Va por delante' : 'Ganó'} ${names[0]}, con el ${p} % de los votos.</p>`;
-  const rows = ord.map(k => `<div class="ix${t && c[k] === max ? ' win' : ''}" style="--d:${(t ? .03 + .2 * c[k] / max : 0).toFixed(3)}"><span>${esc(q.options[k])}<small>${c[k]}<span class="sr"> ${c[k] === 1 ? 'voto' : 'votos'}</span></small></span><i></i><b>${pct(q, k)} %</b></div>`).join('');
-  return `<div class="res">${head || `<h3>${esc(q.q)}</h3>`}${big}<div>${rows}</div><p class="tot">${q.open ? votos(t) + ' hasta ahora. Se actualiza solo.' : votos(t) + '. Votación cerrada.'}</p></div>`;
+  const rows = ord.map(k => { const w = t ? c[k] / t : 0, key = q.id + ':' + k, from = prevW[key] ?? 0;
+    return `<div class="ix${t && c[k] === max ? ' win' : ''}"><div class="ix-h"><span>${esc(q.options[k])}</span><span class="n">${votos(c[k])}</span><b>${pct(q, k)} %</b></div><div class="bar" aria-hidden="true"><span data-k="${key}" data-w="${w.toFixed(4)}" style="transform:scaleX(${from})"></span></div></div>`; }).join('');
+  return `<div class="res">${head || `<h3>${esc(q.q)}</h3>`}${big}<div>${rows}</div><div class="scale" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scale-l" aria-hidden="true"><span>0</span><span>50</span><span>100 %</span></div><p class="tot">${q.open ? votos(t) + ' hasta ahora. Se actualiza solo.' : votos(t) + '. Votación cerrada.'}</p></div>`;
 }
 
 /* ---------- índice de preguntas + resultados (página principal y panel) ---------- */
@@ -285,6 +312,7 @@ async function send(){
 
 /* ---------- organizador ---------- */
 let tab = null, aq = null, panelErr = '', editId = null, edQ = '', edO = ['', ''], draftQ = '', draftO = ['', ''], formMsg = '', armed = null, armTimer = null, copied = null;
+const revealed = new Set();
 const parseNames = t => (t || '').split('\n').map(s => s.trim()).filter(Boolean);
 let NAMES = parseNames(store.get('vn')), namesFromServer = false, listOpen = false, namesState = '', namesTimer = null;
 let picks = [null, null], absent = [], spinning = false;
@@ -335,9 +363,9 @@ function qcardHTML(q, k){
     <div class="row acts"><button class="btn sm" data-save-edit="${q.id}">Guardar</button><button class="btn sm line" data-cancel-edit>Cancelar</button></div></article>`;
   const url = link(q.slug);
   return `<article class="qcard"><h2><span class="num">${k + 1}</span><span>${esc(q.q)}</span></h2><p class="os">${q.options.map((o, j) => `<span><i>${L(j)}</i>${esc(o)}</span>`).join(' ')}</p>
-    <div class="qr">${qrSVG(url)}<div>
+    <div class="qr"><div class="qrbox${revealed.has(q.id) ? ' on' : ''}" id="qrb-${q.id}"><div class="soft" aria-hidden="true">${qrSVG(url)}</div><div class="sharp"${revealed.has(q.id) ? '' : ' aria-hidden="true"'}>${qrSVG(url)}</div><i class="scan"></i></div><div>
       <p class="meta${q.open ? ' open' : ''}"><b>${q.open ? 'Abierta' : 'Cerrada'}</b> · ${votos(t)}</p>
-      <div class="row" style="margin-top:10px"><button class="btn sm" data-dl="${q.id}">Descargar QR</button><button class="btn sm line" data-copy="${q.id}">${copied === q.id ? 'Copiado' : 'Copiar enlace'}</button></div></div></div>
+      <div class="row" style="margin-top:10px">${revealed.has(q.id) ? `<button class="btn sm line" data-dl="${q.id}">Descargar en PNG</button>` : `<button class="btn sm" data-reveal="${q.id}">Descubrir QR</button>`}<button class="btn sm line" data-copy="${q.id}">${copied === q.id ? 'Copiado' : 'Copiar enlace'}</button></div></div></div>
     <div class="row acts"><button class="act" data-act="${q.open ? 'close' : 'open'}" data-id="${q.id}">${q.open ? 'Cerrar la votación' : 'Abrir la votación'}</button><button class="act" data-edit="${q.id}">Editar</button>
       <button class="act del" data-act="delete" data-id="${q.id}">${armed === 'delete' + q.id ? 'Pulsa otra vez para borrarla' : 'Borrar'}</button></div></article>`;
 }
@@ -445,9 +473,9 @@ function render(){
   const d = $('#desk');
   d.className = 'desk' + (mode === 'voto' ? '' : ' wide');
   keepFocus(() => { d.innerHTML = mode === 'voto' ? voteHTML() : mode === 'panel' ? panelHTML() : publicHTML(); });
-  fit();
+  fit(); growBars();
 }
-const paintBrowser = () => { const br = $('#browser'); if (br) keepFocus(() => { br.innerHTML = browserHTML(); }); };
+const paintBrowser = () => { const br = $('#browser'); if (br){ keepFocus(() => { br.innerHTML = browserHTML(); }); growBars(); } };
 function busyForm(){
   const a = document.activeElement;
   return spinning || editId !== null || (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'));
@@ -479,6 +507,10 @@ document.addEventListener('click', e => {
   const oa = t.closest('[data-oadd]'); if (oa){ addOpt(oa.dataset.oadd, optArr(oa.dataset.oadd).length); return; }
   const orm = t.closest('[data-orm]'); if (orm){ const w = orm.dataset.orm, i = +orm.dataset.i, arr = optArr(w); if (arr.length > 2){ arr.splice(i, 1); paintOpts(w, i); } return; }
   const a = t.closest('[data-act]'); if (a){ act(+a.dataset.id, a.dataset.act); return; }
+  const rv = t.closest('[data-reveal]');
+  if (rv){ const id = +rv.dataset.reveal, box = $('#qrb-' + id); revealed.add(id);
+    box.classList.add('play'); box.offsetWidth; box.classList.add('on'); box.querySelector('.sharp').removeAttribute('aria-hidden');
+    rv.outerHTML = `<button class="btn sm line" data-dl="${id}">Descargar en PNG</button>`; $(`[data-dl="${id}"]`)?.focus(); say('Código QR descubierto.'); return; }
   const dl = t.closest('[data-dl]'); if (dl){ const k = aq.findIndex(x => x.id === +dl.dataset.dl); downloadQR(link(aq[k].slug), `qr-pregunta-${k + 1}.png`); return; }
   const cp = t.closest('[data-copy]'); if (cp){ const q = aq.find(x => x.id === +cp.dataset.copy);
     navigator.clipboard?.writeText(link(q.slug)).then(() => { copied = q.id; render(); say('Enlace copiado.'); setTimeout(() => { copied = null; render(); }, 1800); }).catch(() => { prompt('Copia el enlace:', link(q.slug)); }); return; }
