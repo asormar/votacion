@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123b70">
+<title>Votación</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23123b70'/%3E%3Crect x='8' y='14' width='5' height='12' fill='none' stroke='white' stroke-width='1.5'/%3E%3Crect x='19' y='7' width='5' height='19' fill='%23bfe6ff' stroke='white' stroke-width='1.5'/%3E%3Cpath d='M5 26h22' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300..700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+/* VOICE occasion, quiet and exact: a vote during an architecture presentation
+   IDEA a blueprint drawing sheet: grid paper, frame, title block, axis bubbles
+   PICTURE the result as an elevation: one tower per option, height = votes, level marks, ground poché
+   COLOUR prussian blueprint ground, white line ink, pale cyan for the leading tower
+   TYPE Jost (Futura lineage) for everything, light for labels, medium for the question
+   LAYOUT projector: question + elevation left, big QR right; phone: question, ballot cards, then drawing */
+:root{color-scheme:dark;--bg:#123b70;--bg2:#0e3060;--ink:#fff;--ink2:rgba(255,255,255,.72);--ink3:rgba(255,255,255,.64);--line:rgba(255,255,255,.55);--fine:rgba(255,255,255,.07);--fine2:rgba(255,255,255,.13);--hi:#bfe6ff;--blue:#123b70}
+*{box-sizing:border-box;min-width:0}
+::selection{background:var(--hi);color:var(--blue)}
+html{scrollbar-color:var(--ink3) var(--bg2);caret-color:var(--hi)}
+html,body{min-height:100%}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:300 16px/1.55 Jost,"Futura","Century Gothic",system-ui,sans-serif;overflow-x:clip}
+.sheet{margin:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));border:1.5px solid var(--line);outline:1px solid var(--ink3);outline-offset:5px;min-height:calc(100svh - 24px);display:flex;flex-direction:column}
+.inner{padding:clamp(20px,3.5vw,48px) max(4vw,16px);flex:1;max-width:1400px;width:100%;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:clamp(20px,3vw,36px);font-size:14px;color:var(--ink2)}
+.head b{font-weight:500;color:var(--ink)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hi);margin-right:8px;vertical-align:1px}
+.dot.off{background:transparent;border:1px solid var(--ink2)}
+h1{font-weight:450;font-size:clamp(30px,4.6vw,58px);line-height:1.06;letter-spacing:-.02em;margin:0 0 clamp(22px,3vw,40px);max-width:22ch;text-wrap:balance;overflow-wrap:anywhere}
+h2{font-weight:500;font-size:19px;margin:0 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:0;margin:-8px 0 28px;border:1px solid var(--line);width:fit-content}
+.tabs[hidden]{display:none}
+.tabs button{font:inherit;font-size:15px;font-weight:400;color:var(--ink2);background:transparent;border:0;border-right:1px solid var(--line);padding:9px 18px;min-height:42px;cursor:pointer}
+.tabs button:last-child{border-right:0}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--blue);font-weight:500}
+.proj{display:grid;gap:clamp(24px,4vw,56px);align-items:stretch}
+@media(min-width:900px){.proj{grid-template-columns:minmax(0,1fr) minmax(260px,32%)}}
+.fig{position:relative;min-height:clamp(300px,46vh,520px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 28px}
+.legend li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--ink3);padding-top:8px}
+.legend .n{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend .n small{font-weight:300;color:var(--ink2);font-size:14px;margin-left:8px}
+.legend li.lead{border-top-color:var(--hi)}
+.legend li.lead .n{color:var(--hi)}
+.bub{flex:none;width:32px;height:32px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-weight:500;font-size:15px}
+.qrcard{background:#fff;color:var(--blue);padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;gap:14px;align-self:start;position:relative}
+.qrcard::before,.qrcard::after{content:"";position:absolute;width:18px;height:18px;border:1.5px solid var(--ink)}
+.qrcard::before{top:-10px;left:-10px;border-right:0;border-bottom:0}
+.qrcard::after{bottom:-10px;right:-10px;border-left:0;border-top:0}
+#qr{aspect-ratio:1;width:100%}
+#qr svg{width:100%;height:100%;display:block}
+#qr svg path{fill:var(--blue)}
+.qrcard p{margin:0;font-size:clamp(18px,1.8vw,24px);font-weight:500;line-height:1.2}
+.qrcard small{font-size:13px;overflow-wrap:anywhere;color:#41618c}
+.ballot{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin:0;padding:0;border:0;max-width:980px}
+.card{display:flex;align-items:center;gap:16px;padding:18px 20px;min-height:72px;background:rgba(14,48,96,.6);border:1.5px solid var(--line);color:var(--ink);font:inherit;font-size:19px;font-weight:400;text-align:left;cursor:pointer;transition:background .2s,color .2s,transform .2s;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.card:hover{border-color:var(--ink);background:rgba(255,255,255,.06)}}
+.card:active{transform:scale(.985)}
+.card[aria-pressed=true]{background:var(--ink);color:var(--blue);border-color:var(--ink);font-weight:500}
+.btn{font:inherit;font-size:17px;font-weight:500;letter-spacing:.01em;padding:14px 30px;min-height:52px;border:1.5px solid var(--ink);background:var(--ink);color:var(--blue);cursor:pointer;transition:opacity .2s}
+.btn:disabled{background:transparent;color:var(--ink2);border-color:var(--ink3);cursor:default}
+.err{color:#ffd0d0;font-size:15px;margin:12px 0 0}
+.ico{width:18px;height:18px;flex:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+.note{color:var(--ink2);font-size:14px;margin:14px 0 0;max-width:60ch}
+.stamp{border:1.5px solid var(--hi);color:var(--hi);display:inline-flex;gap:12px;align-items:center;padding:10px 16px;margin-bottom:28px;font-weight:500}
+.form{max-width:640px;display:grid;gap:4px}
+label{font-weight:500;margin-top:14px;font-size:15px}
+input[type=text],textarea{width:100%;font:inherit;font-weight:400;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);background:rgba(14,48,96,.7);color:var(--ink);border-radius:0}
+input::placeholder,textarea::placeholder{color:var(--ink3)}
+textarea{min-height:170px;resize:vertical;line-height:1.6}
+.empty{max-width:52ch;font-size:18px;color:var(--ink2)}
+.block{border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px}
+.block div{padding:10px max(1.4vw,12px);border-right:1px solid var(--ink3)}
+.block div:last-child{border-right:0}
+.block span{display:block;color:var(--ink3);font-size:13px}
+.block b{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@media(max-width:600px){.block{grid-template-columns:repeat(2,minmax(0,1fr))}.block div:nth-child(2){border-right:0}.block div:nth-child(-n+2){border-bottom:1px solid var(--ink3)}.tabs button{padding:9px 13px}}
+.tw{transition:transform .9s cubic-bezier(.22,1,.36,1);transform-box:fill-box;transform-origin:50% 100%}
+@media(prefers-reduced-motion:reduce){.tw,.card{transition:none}}
+:fullscreen .sheet{min-height:calc(100vh - 24px)}
+:fullscreen .tabs,:fullscreen #fs{display:none}
+</style></head>
+<body>
+<div class="sheet">
+  <div class="inner">
+    <div class="head" role="status" aria-live="polite"><span id="status">Cargando la votación…</span></div>
+    <h1 id="q">Votación</h1>
+    <div class="tabs" id="tabs" role="tablist" hidden></div>
+    <div id="main"></div>
+  </div>
+  <div class="block">
+    <div><span>Proyecto</span><b>Votación anónima</b></div>
+    <div><span>Plano</span><b id="bPlano">Papeleta</b></div>
+    <div><span>Fecha</span><b id="bDate"></b></div>
+    <div><span>Votos</span><b id="bVotes">—</b></div>
+  </div>
+</div>
+<script>
+{
+const API = "https://thrxyyyqmpjvyqihuhji.supabase.co/rest/v1/rpc/";
+const KEY = "sb_publishable_rkab-Cs_mnSnng7huB72_A_elwQZqCm";
+const URL_PAGINA = "https://asormar.github.io/votacion/";
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = i => i < 26 ? String.fromCharCode(65 + i) : 'A' + (i - 25);
+const store = {get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} }};
+let owner = false, adminKey = null, token = store.get('vt');
+if (!token){ token = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)); store.set('vt', token); }
+let cfg = null, voted = false, pick = null, busy = false, loaded = false;
+let tab = 'resultados', prevH = {}, figObs = null, msg = '', err = '', lastSig = '';
+$('#bDate').textContent = new Date().toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric'}).replace(/\//g, '.');
+
+async function rpc(fn, body){
+  const r = await fetch(API + fn, {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+function counts(){ return (cfg?.options || []).map((_, i) => Number(cfg.counts?.[i]) || 0); }
+const total = () => counts().reduce((a, b) => a + b, 0);
+function drawElevation(){
+  const s = $('#elev'); if (!s || !cfg) return;
+  const n = counts(), k = n.length, W = s.clientWidth, H = s.clientHeight;
+  const ml = W < 520 ? 44 : 62, mr = 12, mt = 34, mb = 58;
+  const gw = W - ml - mr, gh = H - mt - mb, base = mt + gh;
+  const max = Math.max(...n, 0), top = Math.max(4, Math.ceil(max * 1.15 / 2) * 2);
+  const step = top <= 8 ? 2 : top <= 20 ? 5 : top <= 60 ? 10 : 20;
+  const slot = gw / k, tw = Math.min(slot * .58, 150), y = v => base - v / top * gh;
+  let o = `<defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(255,255,255,.32)" stroke-width="1"/></pattern>
+    <pattern id="poche" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(255,255,255,.5)" stroke-width="1"/></pattern>
+    <pattern id="win" width="14" height="16" patternUnits="userSpaceOnUse"><rect width="14" height="16" fill="#bfe6ff"/><rect x="3.5" y="3" width="7" height="9" fill="#123b70"/></pattern>
+  </defs>`;
+  for (let v = step; v <= top; v += step){
+    const yy = y(v);
+    o += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.16)" stroke-dasharray="2 6"/>
+      <path d="M${ml - 18} ${yy - 9}h12l-6 9z" fill="none" stroke="rgba(255,255,255,.7)"/>
+      <text x="${ml - 24}" y="${yy + 4}" text-anchor="end" font-size="13" fill="rgba(255,255,255,.72)">+${v}</text>`;
+  }
+  o += `<text x="${ml - 24}" y="${base + 4}" text-anchor="end" font-size="13" fill="rgba(255,255,255,.72)">±0</text>`;
+  const lead = max > 0 ? max : -1, newH = {};
+  n.forEach((v, i) => {
+    const cx = ml + slot * (i + .5), x = cx - tw / 2, h = Math.max(v / top * gh, 3), yt = base - h, isL = v === lead;
+    newH[i] = h;
+    o += `<line x1="${cx}" x2="${cx}" y1="${mt - 18}" y2="${base + 16}" stroke="rgba(255,255,255,.28)" stroke-dasharray="14 4 2 4"/>`;
+    const from = prevH[i] != null && h > 0 ? Math.min(prevH[i] / h, 1) : 0;
+    o += `<g class="tw" data-from="${from}" style="transform:scaleY(${from})">
+      <rect x="${x}" y="${yt}" width="${tw}" height="${h}" fill="${isL ? 'url(#win)' : 'url(#hatch)'}" stroke="#fff" stroke-width="1.5"/>
+      ${h > 14 ? `<rect x="${x - 4}" y="${yt - 4}" width="${tw + 8}" height="4" fill="${isL ? '#bfe6ff' : 'none'}" stroke="#fff" stroke-width="1.2"/>` : ''}
+    </g>`;
+    o += `<text x="${cx}" y="${yt - (h > 14 ? 14 : 10)}" text-anchor="middle" font-size="${W < 520 ? 16 : 22}" font-weight="500" fill="${isL ? '#bfe6ff' : '#fff'}" style="font-variant-numeric:tabular-nums">${v}</text>`;
+    o += `<circle cx="${cx}" cy="${base + 34}" r="15" fill="#123b70" stroke="#fff" stroke-width="1.5"/><text x="${cx}" y="${base + 39}" text-anchor="middle" font-size="14" font-weight="500" fill="#fff">${L(i)}</text>`;
+  });
+  o += `<rect x="${ml - 6}" y="${base}" width="${gw + mr + 6}" height="12" fill="url(#poche)"/><line x1="${ml - 6}" x2="${W}" y1="${base}" y2="${base}" stroke="#fff" stroke-width="2.5"/>`;
+  s.innerHTML = o;
+  prevH = newH;
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) requestAnimationFrame(() => requestAnimationFrame(() => s.querySelectorAll('.tw').forEach(g => g.style.transform = 'scaleY(1)')));
+  else s.querySelectorAll('.tw').forEach(g => g.style.transform = 'none');
+}
+function resultsHTML(){
+  const n = counts(), max = Math.max(...n, 0), t = total();
+  const li = cfg.options.map((o, i) => `<li class="${max && n[i] === max ? 'lead' : ''}"><span class="bub">${L(i)}</span><span>${esc(o)}</span><span class="n">${n[i]}<small>${t ? Math.round(n[i] * 100 / t) : 0} %</small></span></li>`).join('');
+  return `<div class="fig"><svg id="elev" role="img" aria-label="Alzado de resultados: una torre por opción, su altura son los votos"></svg></div><ul class="legend">${li}</ul>`;
+}
+function ballotHTML(){
+  if (!cfg.open) return `<div class="stamp">Votación cerrada</div>` + resultsHTML();
+  if (voted) return `<div class="stamp"><svg class="ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Voto registrado, sin tu nombre</div>` + resultsHTML();
+  const cards = cfg.options.map((o, i) => `<button type="button" class="card" data-i="${i}" aria-pressed="${pick === i}"><span class="bub">${L(i)}</span><span>${esc(o)}</span></button>`).join('');
+  return `<fieldset class="ballot" aria-label="Opciones">${cards}</fieldset>
+    <div class="row"><button class="btn" id="send" ${pick === null || busy ? 'disabled' : ''}>${busy ? 'Enviando…' : pick === null ? 'Elige una opción' : 'Votar ' + L(pick)}</button></div>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
+    <p class="note">Tu voto no lleva nombre ni ningún dato tuyo. Un voto por móvil.</p>`;
+}
+function projectHTML(){
+  return `<div class="proj"><div>${resultsHTML()}</div>
+    <aside class="qrcard"><div id="qr"></div><p>Escanea el código para votar</p><small>${esc(URL_PAGINA.replace('https://', '').replace(/\/$/, ''))}</small></aside></div>
+    ${document.fullscreenEnabled ? '<div class="row"><button class="btn ghost" id="fs">Pantalla completa</button></div>' : ''}`;
+}
+function editHTML(){
+  const has = cfg && total() > 0;
+  return `<form class="form" id="cfgForm">
+    <label for="fq">Pregunta</label><input type="text" id="fq" maxlength="300" value="${esc(cfg?.q || '')}" placeholder="¿Qué propuesta desarrollamos?" required>
+    <label for="fo">Opciones, una por línea (de 2 a 12)</label><textarea id="fo" placeholder="Propuesta A · Patio central&#10;Propuesta B · Bloque lineal&#10;Propuesta C · Torre" required>${esc((cfg?.options || []).join('\n'))}</textarea>
+    ${has ? '<p class="note">Si cambias las opciones empieza una votación nueva y los votos actuales dejan de contar.</p>' : ''}
+    <div class="row"><button class="btn" type="submit">Guardar</button>
+    ${cfg ? `<button class="btn ghost" type="button" id="toggle">${cfg.open ? 'Cerrar votación' : 'Reabrir votación'}</button><button class="btn ghost" type="button" id="reset">Empezar de cero</button>` : ''}</div>
+    <p class="note" id="cfgMsg">${esc(msg)}</p>
+    <p class="note">Esta pantalla es solo para ti. Guarda el enlace de organizador: quien lo tenga puede cambiar la votación.</p></form>`;
+}
+function render(){
+  if (!loaded) return;
+  const t = cfg ? total() : 0;
+  $('#bVotes').textContent = cfg ? String(t) : '—';
+  $('#q').textContent = cfg ? cfg.q : (owner ? 'Prepara la votación' : 'Votación');
+  $('#status').innerHTML = cfg ? `<span class="dot${cfg.open ? '' : ' off'}"></span>${cfg.open ? 'Abierta' : 'Cerrada'}, ${t === 1 ? '1 voto' : t + ' votos'}` : 'Sin pregunta todavía';
+  if (owner){
+    if (!cfg) tab = 'editar';
+    const tabs = [['resultados', 'Resultados'], ['votar', 'Votar'], ['editar', 'Editar']].filter(([k]) => cfg || k === 'editar');
+    $('#tabs').hidden = false;
+    $('#tabs').innerHTML = tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('');
+  }
+  $('#bPlano').textContent = owner && tab === 'editar' ? 'Programa' : (voted || !cfg?.open || (owner && tab === 'resultados')) ? 'Alzado de resultados' : 'Papeleta';
+  const ae = document.activeElement?.id;
+  if (owner && tab === 'editar' && (ae === 'fq' || ae === 'fo')) return;
+  let html;
+  if (!cfg) html = owner ? editHTML() : `<p class="empty">La votación aún no ha empezado. Vuelve a abrir esta página en un momento.</p>`;
+  else if (owner && tab === 'resultados') html = projectHTML();
+  else if (owner && tab === 'editar') html = editHTML();
+  else html = ballotHTML();
+  $('#main').innerHTML = html;
+  const qr = $('#qr');
+  if (qr && window.qrcode){ const q = qrcode(0, 'M'); q.addData(URL_PAGINA); q.make(); qr.innerHTML = q.createSvgTag({cellSize: 4, margin: 0, scalable: true}); }
+  const s = $('#elev');
+  figObs?.disconnect();
+  if (s){ figObs = new ResizeObserver(() => drawElevation()); figObs.observe(s); }
+}
+const reasons = {key: 'La clave de organizador no es válida.', q: 'Escribe una pregunta de hasta 300 caracteres.', options: 'Pon entre 2 y 12 opciones.'};
+async function saveCfg(q, options, open, newRound, m){
+  const el = () => $('#cfgMsg');
+  try {
+    const r = await rpc('set_poll', {p_key: adminKey, p_q: q, p_options: options, p_open: open, p_new_round: newRound});
+    if (!r.ok){ if (el()) el().textContent = reasons[r.reason] || 'No se ha podido guardar.'; return; }
+    msg = m || ''; document.activeElement?.blur(); await refresh(true);
+  } catch { if (el()) el().textContent = 'No se ha podido guardar. Revisa la conexión y prueba otra vez.'; }
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'cfgForm') return;
+  e.preventDefault();
+  const q = $('#fq').value.trim(), options = $('#fo').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!q || options.length < 2 || options.length > 12){ $('#cfgMsg').textContent = 'Hace falta una pregunta y entre 2 y 12 opciones.'; return; }
+  const same = cfg && JSON.stringify(cfg.options) === JSON.stringify(options);
+  saveCfg(q, options, cfg ? cfg.open : true, !!cfg && !same && total() > 0, 'Guardado. La votación ya está lista.');
+});
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab]');
+  if (t){ tab = t.dataset.tab; msg = ''; prevH = {}; render(); return; }
+  const c = e.target.closest('.card');
+  if (c){ pick = Number(c.dataset.i); err = ''; render(); return; }
+  const id = e.target.closest('button')?.id;
+  if (id === 'toggle') return saveCfg(cfg.q, cfg.options, !cfg.open, false, cfg.open ? 'Votación cerrada.' : 'Votación reabierta.');
+  if (id === 'reset'){
+    const b = e.target.closest('button');
+    if (b.dataset.sure) return saveCfg(cfg.q, cfg.options, true, true, 'Votación reiniciada. El contador vuelve a cero.');
+    b.dataset.sure = 1; b.textContent = '¿Seguro? Pulsa otra vez'; return;
+  }
+  if (id === 'fs'){ try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch {} return; }
+  if (id === 'send' && pick !== null && !busy && !voted){
+    busy = true; err = ''; render();
+    try {
+      const r = await rpc('cast_vote', {p_option: pick, p_round: cfg.round, p_token: token});
+      if (r.ok || r.reason === 'already'){ voted = true; prevH = {}; }
+      else if (r.reason === 'closed') err = 'La votación se acaba de cerrar.';
+      else if (r.reason === 'stale' || r.reason === 'option') err = 'Las opciones han cambiado. Vuelve a elegir.';
+      else err = 'No se ha podido enviar el voto. Prueba otra vez.';
+      if (!r.ok && r.reason !== 'already') pick = null;
+    } catch { err = 'No se ha podido enviar el voto. Revisa la conexión y prueba otra vez.'; }
+    busy = false; await refresh(true);
+  }
+});
+async function refresh(force){
+  let d;
+  try { d = await rpc('get_poll'); } catch { if (!loaded) $('#status').textContent = 'No se ha podido cargar la votación. Recarga la página.'; return; }
+  const next = d && d.q ? d : null;
+  const roundChanged = next?.round !== cfg?.round;
+  cfg = next;
+  if (roundChanged){ pick = null; prevH = {}; voted = cfg ? await rpc('has_voted', {p_round: cfg.round, p_token: token}).catch(() => false) : false; }
+  const sig = JSON.stringify(cfg) + voted;
+  loaded = true;
+  if (force || sig !== lastSig){ lastSig = sig; render(); }
+}
+async function start(){
+  const m = location.hash.match(/admin=([\w-]+)/);
+  if (m){ store.set('vk', m[1]); adminKey = m[1]; history.replaceState(null, '', location.pathname); }
+  else adminKey = store.get('vk');
+  if (adminKey){ owner = await rpc('admin_check', {p_key: adminKey}).catch(() => false); if (!owner) store.del('vk'); }
+  await refresh(true);
+  setInterval(() => { if (document.visibilityState === 'visible' && !busy) refresh(false); }, 3000);
+}
+start();
+}
+</script>
+</body>
+</html>
